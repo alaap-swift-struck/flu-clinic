@@ -230,7 +230,13 @@ function reservation_is_active(row_data) {
   return is_true(row_data[COLS.reserved]);
 }
 
-/** Mutates the row to Redeemed, stamps the pharmacy and the redemption timestamp. */
+/**
+ * Mutates the row to Redeemed, stamps the pharmacy and the redemption timestamp.
+ *
+ * Redeeming also clears the Reserved flag — a spent voucher is no longer being
+ * held — but deliberately KEEPS the reservation detail (id, ODS, appointment) as
+ * an audit trail of the booking that led to the jab.
+ */
 async function redeem(env, row_id, pharmacy_code) {
   if (!row_id) throw new Error("missing_internal_target_row_id");
   if (!pharmacy_code) throw new Error("missing_pharmacy_branch_identifier_code");
@@ -240,6 +246,7 @@ async function redeem(env, row_id, pharmacy_code) {
     [COLS.redeemed]: true,
     [COLS.redeemed_by_pharmacy]: pharmacy_code,
     [COLS.redeemed_at]: current_utc_time,
+    [COLS.reserved]: false,
   };
 
   await glide_v2_update(env, row_id, update_payload);
@@ -391,10 +398,22 @@ export class VoucherDO {
       is_redeemed(row_data);
       expiry_check(row_data);
 
+      // Reservation is OPTIONAL — it is never a prerequisite for redeeming.
+      // If the voucher is not reserved this is an ordinary walk-in and nothing
+      // below changes. If it IS reserved, only the pharmacy holding the lock may
+      // spend it, so a voucher booked at branch A cannot be redeemed at branch B.
+      const reservation = await this.current_reservation(row_data);
+      if (reservation && reservation.ods_code && reservation.ods_code !== input.pharmacy_code) {
+        throw { status: 403, message: "voucher_reserved_for_another_pharmacy" };
+      }
+
       const database_row_id = row_data["$rowID"];
       const final_result = await redeem(this.env, database_row_id, input.pharmacy_code);
 
+      // Spent: block instantly on any follow-up scan, drop the lock, and let the
+      // cleanup alarm supersede any pending auto-release.
       await this.state.storage.put("is_spent", true);
+      await this.state.storage.put("reservation", { active: false });
       await this.state.storage.setAlarm(Date.now() + DO_CLEANUP_DELAY_MS);
 
       return this.json_response(final_result, 200);

@@ -220,9 +220,16 @@ function expiry_check(row_data) {
   return true;
 }
 
-/** Glide returns booleans as the string "true" (or empty). Normalise that. */
+/**
+ * Glide hands booleans back as a real boolean, or as a string ("true"), or as an
+ * empty cell for false. Spreadsheet imports can also produce "TRUE". Normalise
+ * all of it — a case-sensitive check here would silently miss an uppercase flag
+ * and, in the case of `reserved`, quietly disable the ODS lock.
+ */
 function is_true(value) {
-  return value === true || value === "true";
+  if (value === true) return true;
+  if (typeof value === "string") return value.trim().toLowerCase() === "true";
+  return false;
 }
 
 /** True when the voucher currently carries a reservation lock. */
@@ -403,8 +410,17 @@ export class VoucherDO {
       // below changes. If it IS reserved, only the pharmacy holding the lock may
       // spend it, so a voucher booked at branch A cannot be redeemed at branch B.
       const reservation = await this.current_reservation(row_data);
-      if (reservation && reservation.ods_code && reservation.ods_code !== input.pharmacy_code) {
-        throw { status: 403, message: "voucher_reserved_for_another_pharmacy" };
+      if (reservation) {
+        // Fail closed. A voucher held with no ODS on record has no identifiable
+        // holder, so nobody may spend it until the reservation is released. Our
+        // own /reserve always writes an ODS, so this only guards against a
+        // reservation written directly into Glide by some other workflow.
+        if (!reservation.ods_code) {
+          throw { status: 403, message: "voucher_reservation_ods_missing" };
+        }
+        if (reservation.ods_code !== input.pharmacy_code) {
+          throw { status: 403, message: "voucher_reserved_for_another_pharmacy" };
+        }
       }
 
       const database_row_id = row_data["$rowID"];

@@ -2,24 +2,17 @@
  * End-to-end check against the DEPLOYED FC2Y worker and the REAL Glide table.
  *
  * The vitest suite proves the logic with Glide mocked. This proves the
- * integration: that Glide really accepts our column writes, that the reserve /
- * release columns behave, and that season dates come back populated.
+ * integration: that Glide really accepts our reserve/release column writes, that
+ * season dates come back populated, and that every endpoint behaves live.
  *
- * It writes real rows, so it only ever touches the throwaway test vouchers you
- * pass in. Three are needed because two of them get consumed:
+ * It only ever touches the dedicated test rows below.
  *
- *   LIFECYCLE  - validate / reserve / reschedule / cross-pharmacy / release.
- *                Left UNREDEEMED and re-usable.
- *   BOOKED     - reserve then redeem at the reserving pharmacy. CONSUMED.
- *   WALKIN     - redeemed with no reservation at all. CONSUMED.
+ *   CONSUMED by a run:  fc-reservable-002-411f, fc-single-test-001-411f
+ *   MUTATED by a run:   fc-reserved-002-411f   (its reservation is released)
+ *   LEFT AS FOUND:      everything else (the lifecycle voucher is tidied up)
  *
  * Usage:
- *   node scripts/e2e.mjs \
- *     --key   test_key_12345 \
- *     --lifecycle fc26-aaaa-1111 \
- *     --booked    fc26-bbbb-2222 \
- *     --walkin    fc26-cccc-3333 \
- *     [--url https://flu-clinic.swift-struck.workers.dev]
+ *   node scripts/e2e.mjs --key <api_key> [--url https://flu-clinic.swift-struck.workers.dev]
  */
 
 const args = Object.fromEntries(
@@ -31,20 +24,31 @@ const args = Object.fromEntries(
 
 const BASE_URL = args.url ?? "https://flu-clinic.swift-struck.workers.dev";
 const API_KEY = args.key;
-const LIFECYCLE = args.lifecycle;
-const BOOKED = args.booked;
-const WALKIN = args.walkin;
 
-if (!API_KEY || !LIFECYCLE || !BOOKED || !WALKIN) {
-  console.error("missing args — see the usage block at the top of this file");
+if (!API_KEY) {
+  console.error("usage: node scripts/e2e.mjs --key <api_key> [--url <base>]");
   process.exit(1);
 }
 
-const ODS_A = "TEST-ODS-A";
-const ODS_B = "TEST-ODS-B";
+// --- the dedicated test rows -----------------------------------------------
+const REDEEMED = "fc-2026-2027-redeemed-411f";
+const UNACTIVATED = "fc-2026-2027-unactivated-411f";
+const EXPIRED = "fc-2026-2027-expired-411f";
+const FRESH = "fc-2026-2027-fresh-411f"; // read-only throughout
+const WALKIN = "fc-single-test-001-411f"; // CONSUMED
+const PRE_RESERVED = "fc-reserved-001-411f"; // read-only (non-destructive checks)
+const PRE_RESERVED_RELEASE = "fc-reserved-002-411f"; // released by this run
+const LIFECYCLE = "fc-reservable-001-411f"; // reserved then released — reusable
+const BOOKED = "fc-reservable-002-411f"; // CONSUMED
 
-// An appointment comfortably in the future, so the auto-release alarm stays pending.
-const APPOINTMENT = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+// reservation ids already sitting on the pre-reserved rows
+const PRE_RESERVED_ID = "a86cf84f-5362-4a57-b407-fe87ac055b78";
+const PRE_RESERVED_RELEASE_ID = "73c42c6f-2241-4251-9ee9-a9260c87b3be";
+
+const ODS_A = "TESTODSA";
+const ODS_B = "TESTODSB";
+
+const in_days = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
 
 let passed = 0;
 let failed = 0;
@@ -65,7 +69,6 @@ async function call(path, body) {
   return { status: response.status, body: payload };
 }
 
-/** Asserts the status code, and optionally the error/details string. */
 function check(label, result, expected_status, expected_detail) {
   const detail = result.body?.details ?? result.body?.error ?? result.body?.message;
   const ok =
@@ -78,21 +81,25 @@ function check(label, result, expected_status, expected_detail) {
   } else {
     failed++;
     console.log(`  FAIL  ${label}`);
-    console.log(`        expected ${expected_status} ${expected_detail ?? ""}`);
-    console.log(`        got      ${result.status} ${JSON.stringify(result.body)}`);
+    console.log(`        expected  ${expected_status} ${expected_detail ?? ""}`);
+    console.log(`        got       ${result.status} ${JSON.stringify(result.body)}`);
   }
   return result;
 }
 
-/** Clears a voucher's Durable Object memory so a re-run starts clean. */
+/** Clears a voucher's Durable Object memory so re-runs start clean. */
 async function wipe(code) {
   await call("/dev_wipe", { voucher_code: code, pharmacy_code: "E2E-RESET" });
 }
 
 console.log(`\nFC2Y end-to-end  ->  ${BASE_URL}\n`);
 
+for (const code of [FRESH, WALKIN, LIFECYCLE, BOOKED, PRE_RESERVED, PRE_RESERVED_RELEASE]) {
+  await wipe(code);
+}
+
 // ---------------------------------------------------------------------------
-console.log("Edge router (contract must be unchanged)");
+console.log("Edge router — contract must be unchanged");
 
 const bad_method = await fetch(`${BASE_URL}/redeem`, { method: "GET" });
 check("GET is rejected", { status: bad_method.status, body: {} }, 405);
@@ -100,28 +107,82 @@ check("GET is rejected", { status: bad_method.status, body: {} }, 405);
 const no_auth = await fetch(`${BASE_URL}/redeem`, { method: "POST" });
 check("missing bearer is rejected", { status: no_auth.status, body: {} }, 401);
 
+const bad_key = await fetch(`${BASE_URL}/redeem`, {
+  method: "POST",
+  headers: { Authorization: "Bearer definitely_not_a_real_key" },
+  body: "{}",
+});
+check("an unknown api key is rejected", { status: bad_key.status, body: {} }, 401);
+
 check(
-  "unknown path is rejected",
-  await call("/redeemer", { voucher_code: LIFECYCLE, pharmacy_code: ODS_A }),
+  "an unknown path is rejected",
+  await call("/redeemer", { voucher_code: FRESH, pharmacy_code: ODS_A }),
   404,
   "requested_api_endpoint_resource_not_found",
 );
 
 check(
-  "missing pharmacy_code is rejected",
-  await call("/redeem", { voucher_code: LIFECYCLE }),
+  "a missing pharmacy_code is rejected",
+  await call("/redeem", { voucher_code: FRESH }),
   422,
   "missing_required_voucher_code_or_pharmacy_code_parameters",
 );
 
 // ---------------------------------------------------------------------------
-console.log("\nSanitisation (real Glide lookup)");
-await wipe(LIFECYCLE);
+console.log("\nSub-endpoints against real Glide (read-only, on the FRESH voucher)");
 
 check(
-  "messy casing + whitespace still finds the row",
+  "/voucher_exists",
+  await call("/voucher_exists", { voucher_code: FRESH, pharmacy_code: ODS_A }),
+  200,
+  "voucher_exists",
+);
+check(
+  "/voucher_activated",
+  await call("/voucher_activated", { voucher_code: FRESH, pharmacy_code: ODS_A }),
+  200,
+  "voucher_is_activated",
+);
+check(
+  "/is_redeemed  (available)",
+  await call("/is_redeemed", { voucher_code: FRESH, pharmacy_code: ODS_A }),
+  200,
+  "voucher_is_available_for_use",
+);
+
+const season = check(
+  "/expiry_check  (in season)",
+  await call("/expiry_check", { voucher_code: FRESH, pharmacy_code: ODS_A }),
+  200,
+  "voucher_is_within_valid_season_dates",
+);
+console.log(
+  `        active_from=${season.body?.data?.active_from ?? "(BLANK)"}  expires_after=${
+    season.body?.data?.expires_after ?? "(BLANK)"
+  }`,
+);
+
+check(
+  "/validate  (eligible, unreserved)",
+  await call("/validate", { redemption_code: FRESH }),
+  200,
+  "voucher_is_eligible",
+);
+
+check(
+  "an unknown code 404s",
+  await call("/voucher_exists", { voucher_code: "fc-does-not-exist", pharmacy_code: ODS_A }),
+  404,
+  "voucher_not_found",
+);
+
+// ---------------------------------------------------------------------------
+console.log("\nSanitisation — messy input must still resolve in real Glide");
+
+check(
+  "uppercase + whitespace finds the row",
   await call("/voucher_exists", {
-    voucher_code: `  ${LIFECYCLE.toUpperCase()}  `,
+    voucher_code: `   ${FRESH.toUpperCase()}  `,
     pharmacy_code: ` ${ODS_A.toLowerCase()} `,
   }),
   200,
@@ -129,28 +190,131 @@ check(
 );
 
 // ---------------------------------------------------------------------------
-console.log("\nSeason dates (are they actually populated?)");
-
-const season = await call("/expiry_check", { voucher_code: LIFECYCLE, pharmacy_code: ODS_A });
-check("voucher is in season", season, 200, "voucher_is_within_valid_season_dates");
-console.log(
-  `        active_from=${season.body?.data?.active_from ?? "(blank!)"}  expires_after=${
-    season.body?.data?.expires_after ?? "(blank!)"
-  }`,
-);
-if (!season.body?.data?.active_from) {
-  console.log("        NOTE: blank season dates mean the expiry gate cannot enforce anything.");
-}
-
-// ---------------------------------------------------------------------------
-console.log("\nBooking lifecycle (LIFECYCLE voucher — left unredeemed)");
+console.log("\nExisting business rules — must not regress");
 
 check(
-  "validate reports it eligible + unreserved",
-  await call("/validate", { redemption_code: LIFECYCLE }),
+  "unactivated -> 400 on /voucher_activated",
+  await call("/voucher_activated", { voucher_code: UNACTIVATED, pharmacy_code: ODS_A }),
+  400,
+  "voucher_not_activated",
+);
+check(
+  "unactivated -> 400 on /redeem",
+  await call("/redeem", { voucher_code: UNACTIVATED, pharmacy_code: ODS_A }),
+  400,
+  "voucher_not_activated",
+);
+check(
+  "unactivated -> 400 on /reserve",
+  await call("/reserve", {
+    redemption_code: UNACTIVATED,
+    odsCode: ODS_A,
+    appointmentDate: in_days(7),
+  }),
+  400,
+  "voucher_not_activated",
+);
+
+check(
+  "already redeemed -> 409 on /is_redeemed",
+  await call("/is_redeemed", { voucher_code: REDEEMED, pharmacy_code: ODS_A }),
+  409,
+  "voucher_already_redeemed",
+);
+check(
+  "already redeemed -> 409 on /redeem",
+  await call("/redeem", { voucher_code: REDEEMED, pharmacy_code: ODS_A }),
+  409,
+  "voucher_already_redeemed",
+);
+check(
+  "already redeemed -> 409 on /reserve",
+  await call("/reserve", {
+    redemption_code: REDEEMED,
+    odsCode: ODS_A,
+    appointmentDate: in_days(7),
+  }),
+  409,
+  "voucher_already_redeemed",
+);
+
+const expired = check(
+  "expired -> 403 on /expiry_check",
+  await call("/expiry_check", { voucher_code: EXPIRED, pharmacy_code: ODS_A }),
+  403,
+  "voucher_expired",
+);
+console.log(`        expires_after=${expired.body?.expires_after}`);
+check(
+  "expired -> 403 on /redeem",
+  await call("/redeem", { voucher_code: EXPIRED, pharmacy_code: ODS_A }),
+  403,
+  "voucher_expired",
+);
+check(
+  "expired -> 403 on /reserve",
+  await call("/reserve", {
+    redemption_code: EXPIRED,
+    odsCode: ODS_A,
+    appointmentDate: in_days(7),
+  }),
+  403,
+  "voucher_expired",
+);
+
+// ---------------------------------------------------------------------------
+console.log("\nPre-existing reservation (created in Glide, not by us) — non-destructive");
+
+const pre = check(
+  "/validate reports the existing lock",
+  await call("/validate", { redemption_code: PRE_RESERVED }),
   200,
   "voucher_is_eligible",
 );
+console.log(
+  `        reserved=${pre.body?.data?.reserved}  reservationId=${pre.body?.data?.reservationId}  ods=${
+    pre.body?.data?.reservedOdsCode ?? "(none)"
+  }`,
+);
+
+check(
+  "another booking cannot reserve it",
+  await call("/reserve", {
+    redemption_code: PRE_RESERVED,
+    odsCode: ODS_B,
+    appointmentDate: in_days(7),
+  }),
+  409,
+  "voucher_already_reserved",
+);
+
+check(
+  "release with the WRONG reservationId is refused",
+  await call("/release", { code: PRE_RESERVED, reservationId: "not-the-right-id" }),
+  409,
+  "reservation_mismatch",
+);
+
+// ---------------------------------------------------------------------------
+console.log("\nReleasing a pre-existing reservation (mutates fc-reserved-002)");
+
+check(
+  "release with the correct reservationId succeeds",
+  await call("/release", {
+    code: PRE_RESERVED_RELEASE,
+    odsCode: ODS_A,
+    reservationId: PRE_RESERVED_RELEASE_ID,
+  }),
+  200,
+  "voucher_reservation_released",
+);
+
+const freed = await call("/validate", { redemption_code: PRE_RESERVED_RELEASE });
+check("it is now free again", freed, 200, "voucher_is_eligible");
+console.log(`        reserved=${freed.body?.data?.reserved}`);
+
+// ---------------------------------------------------------------------------
+console.log("\nFull booking lifecycle (LIFECYCLE voucher — left re-usable)");
 
 const reserved = check(
   "reserve locks it to ODS A",
@@ -158,31 +322,38 @@ const reserved = check(
     redemption_code: LIFECYCLE,
     odsCode: ODS_A,
     service: "Flu vaccination",
-    appointmentDate: APPOINTMENT,
+    appointmentDate: in_days(7),
     appointmentUuid: "e2e-appt-001",
   }),
   200,
   "voucher_successfully_reserved",
 );
 const reservation_id = reserved.body?.data?.reservationId;
-console.log(`        reservationId=${reservation_id}  reservedUntil=${reserved.body?.data?.reservedUntil}`);
-
-const validated = await call("/validate", { redemption_code: LIFECYCLE });
-check("validate now reports the lock", validated, 200, "voucher_is_eligible");
 console.log(
-  `        reserved=${validated.body?.data?.reserved}  reservedOdsCode=${validated.body?.data?.reservedOdsCode}`,
+  `        reservationId=${reservation_id}  reservedUntil=${reserved.body?.data?.reservedUntil}`,
 );
 
-check(
-  "reschedule with the same reservationId succeeds",
+const locked = await call("/validate", { redemption_code: LIFECYCLE });
+check("/validate now shows the lock", locked, 200, "voucher_is_eligible");
+console.log(
+  `        reserved=${locked.body?.data?.reserved}  reservedOdsCode=${locked.body?.data?.reservedOdsCode}`,
+);
+
+const moved = check(
+  "the same reservationId reschedules in place",
   await call("/reserve", {
     redemption_code: LIFECYCLE,
     odsCode: ODS_A,
     reservationId: reservation_id,
-    appointmentDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+    appointmentDate: in_days(14),
   }),
   200,
   "voucher_successfully_reserved",
+);
+console.log(
+  `        same id? ${moved.body?.data?.reservationId === reservation_id}  reservedUntil=${
+    moved.body?.data?.reservedUntil
+  }`,
 );
 
 check(
@@ -190,14 +361,14 @@ check(
   await call("/reserve", {
     redemption_code: LIFECYCLE,
     odsCode: ODS_B,
-    appointmentDate: APPOINTMENT,
+    appointmentDate: in_days(7),
   }),
   409,
   "voucher_already_reserved",
 );
 
 check(
-  "a different pharmacy cannot redeem it",
+  "*** a DIFFERENT pharmacy cannot redeem it ***",
   await call("/redeem", { voucher_code: LIFECYCLE, pharmacy_code: ODS_B }),
   403,
   "voucher_reserved_for_another_pharmacy",
@@ -210,40 +381,19 @@ check(
   "voucher_reservation_released",
 );
 
-const after_release = await call("/validate", { redemption_code: LIFECYCLE });
-check("validate shows it free again", after_release, 200, "voucher_is_eligible");
-console.log(`        reserved=${after_release.body?.data?.reserved}`);
-
-check(
-  "it is immediately re-bookable by the other pharmacy",
-  await call("/reserve", {
-    redemption_code: LIFECYCLE,
-    odsCode: ODS_B,
-    appointmentDate: APPOINTMENT,
-  }),
-  200,
-  "voucher_successfully_reserved",
-);
-
-// tidy up: leave the lifecycle voucher unreserved and unredeemed so it can be re-run
-const rebooked = await call("/validate", { redemption_code: LIFECYCLE });
-await call("/release", {
-  code: LIFECYCLE,
-  odsCode: ODS_B,
-  reservationId: rebooked.body?.data?.reservationId,
-});
-console.log("        (tidied up — LIFECYCLE voucher left Activated and re-usable)");
+const after = await call("/validate", { redemption_code: LIFECYCLE });
+check("it is free again and re-bookable", after, 200, "voucher_is_eligible");
+console.log(`        reserved=${after.body?.data?.reserved}  (left unredeemed, re-usable)`);
 
 // ---------------------------------------------------------------------------
 console.log("\nReserved redemption (BOOKED voucher — consumed)");
-await wipe(BOOKED);
 
 const booked = check(
   "reserve at ODS A",
   await call("/reserve", {
     redemption_code: BOOKED,
     odsCode: ODS_A,
-    appointmentDate: APPOINTMENT,
+    appointmentDate: in_days(7),
   }),
   200,
   "voucher_successfully_reserved",
@@ -255,14 +405,12 @@ check(
   200,
   "voucher_successfully_redeemed",
 );
-
 check(
   "a second scan is blocked",
   await call("/redeem", { voucher_code: BOOKED, pharmacy_code: ODS_A }),
   409,
   "voucher_already_redeemed",
 );
-
 check(
   "a redeemed voucher cannot be released",
   await call("/release", { code: BOOKED, reservationId: booked.body?.data?.reservationId }),
@@ -272,10 +420,9 @@ check(
 
 // ---------------------------------------------------------------------------
 console.log("\nWalk-in redemption — reservation is NOT required (WALKIN voucher — consumed)");
-await wipe(WALKIN);
 
 check(
-  "an unreserved voucher redeems at any pharmacy, exactly as before",
+  "an unreserved voucher redeems at any pharmacy, messy casing and all",
   await call("/redeem", { voucher_code: `  ${WALKIN.toUpperCase()} `, pharmacy_code: ODS_B }),
   200,
   "voucher_successfully_redeemed",

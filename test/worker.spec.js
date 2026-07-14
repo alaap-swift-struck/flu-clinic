@@ -342,6 +342,40 @@ describe("the ODS lock on /redeem", () => {
     expect(row().EbhPG).toBe(false); // no longer held
     expect(row()["8ewhF"]).toBeTruthy(); // reservation kept as an audit trail
   });
+
+  // A reservation written straight into Glide by some other workflow can lack an
+  // ODS code. There is then no identifiable holder, so we fail CLOSED: nobody may
+  // spend it until it is released.
+  describe("a reservation with no ODS on record", () => {
+    beforeEach(() => {
+      TABLE = [
+        make_voucher({ EbhPG: "true", "8ewhF": "glide-made-reservation", N0NHK: "" }),
+      ];
+    });
+
+    it("blocks redemption instead of letting anyone spend it", async () => {
+      const res = await api("/redeem", { voucher_code: "fc26-abcd-1234", pharmacy_code: "TUL218" });
+      expect(res.status).toBe(403);
+      expect((await res.json()).details).toBe("voucher_reservation_ods_missing");
+      expect(row().YsmfI).toBe(""); // untouched
+    });
+
+    it("can still be released, which is the way to free it", async () => {
+      const res = await api("/release", {
+        code: "fc26-abcd-1234",
+        reservationId: "glide-made-reservation",
+      });
+      expect(res.status).toBe(200);
+      expect(row().EbhPG).toBe(false);
+
+      // ...and once freed, it redeems normally again
+      const redeemed = await api("/redeem", {
+        voucher_code: "fc26-abcd-1234",
+        pharmacy_code: "TUL218",
+      });
+      expect(redeemed.status).toBe(200);
+    });
+  });
 });
 
 describe("/release", () => {

@@ -1,0 +1,265 @@
+{
+  "fresh": {
+    "purpose": "activated, in-season, unreserved — walk-in redemption + read-only checks",
+    "codes": [
+      "fc-e2e-fresh-001",
+      "fc-e2e-fresh-002",
+      "fc-e2e-fresh-003",
+      "fc-e2e-fresh-004",
+      "fc-e2e-fresh-005",
+      "fc-e2e-fresh-006",
+      "fc-e2e-fresh-007",
+      "fc-e2e-fresh-008",
+      "fc-e2e-fresh-009",
+      "fc-e2e-fresh-010",
+      "fc-e2e-fresh-011",
+      "fc-e2e-fresh-012",
+      "fc-e2e-fresh-013",
+      "fc-e2e-fresh-014",
+      "fc-e2e-fresh-015",
+      "fc-e2e-fresh-016",
+      "fc-e2e-fresh-017",
+      "fc-e2e-fresh-018",
+      "fc-e2e-fresh-019",
+      "fc-e2e-fresh-020"
+    ],
+    "reservations": {}
+  },
+  "reservable": {
+    "purpose": "the full booking lifecycle: validate, reserve, reschedule, ODS lock, release",
+    "codes": [
+      "fc-e2e-reservable-001",
+      "fc-e2e-reservable-002",
+      "fc-e2e-reservable-003",
+      "fc-e2e-reservable-004",
+      "fc-e2e-reservable-005",
+      "fc-e2e-reservable-006",
+      "fc-e2e-reservable-007",
+      "fc-e2e-reservable-008",
+      "fc-e2e-reservable-009",
+      "fc-e2e-reservable-010",
+      "fc-e2e-reservable-011",
+      "fc-e2e-reservable-012",
+      "fc-e2e-reservable-013",
+      "fc-e2e-reservable-014",
+      "fc-e2e-reservable-015",
+      "fc-e2e-reservable-016",
+      "fc-e2e-reservable-017",
+      "fc-e2e-reservable-018",
+      "fc-e2e-reservable-019",
+      "fc-e2e-reservable-020",
+      "fc-e2e-reservable-021",
+      "fc-e2e-reservable-022",
+      "fc-e2e-reservable-023",
+      "fc-e2e-reservable-024",
+      "fc-e2e-reservable-025"
+    ],
+    "reservations": {}
+  },
+  "concurrency": {
+    "purpose": "20-simultaneous-scan stress test — exactly one winner per voucher",
+    "codes": [
+      "fc-e2e-concurrency-001",
+      "fc-e2e-concurrency-002",
+      "fc-e2e-concurrency-003",
+      "fc-e2e-concurrency-004",
+      "fc-e2e-concurrency-005",
+      "fc-e2e-concurrency-006",
+      "fc-e2e-concurrency-007",
+      "fc-e2e-concurrency-008",
+      "fc-e2e-concurrency-009",
+      "fc-e2e-concurrency-010"
+    ],
+    "reservations": {}
+  },
+  "redeemed": {
+    "purpose": "already redeemed -> 409 voucher_already_redeemed",
+    "codes": [
+      "fc-e2e-redeemed-001",
+      "fc-e2e-redeemed-002",
+      "fc-e2e-redeemed-003",
+      "fc-e2e-redeemed-004",
+      "fc-e2e-redeemed-005",
+      "fc-e2e-redeemed-006",
+      "fc-e2e-redeemed-007",
+      "fc-e2e-redeemed-008"
+    ],
+    "reservations": {}
+  },
+  "unactivated": {
+    "purpose": "never activated -> 400 voucher_not_activated",
+    "codes": [
+      "fc-e2e-unactivated-001",
+      "fc-e2e-unactivated-002",
+      "fc-e2e-unactivated-003",
+      "fc-e2e-unactivated-004",
+      "fc-e2e-unactivated-005",
+      "fc-e2e-unactivated-006",
+      "fc-e2e-unactivated-007",
+      "fc-e2e-unactivated-008"
+    ],
+    "reservations": {}
+  },
+  "expired": {
+    "purpose": "season already ended -> 403 voucher_expired",
+    "codes": [
+      "fc-e2e-expired-001",
+      "fc-e2e-expired-002",
+      "fc-e2e-expired-003",
+      "fc-e2e-expired-004",
+      "fc-e2e-expired-005",
+      "fc-e2e-expired-006",
+      "fc-e2e-expired-007",
+      "fc-e2e-expired-008"
+    ],
+    "reservations": {}
+  },
+  "future": {
+    "purpose": "season has not opened -> 403 voucher_not_yet_valid",
+    "codes": [
+      "fc-e2e-future-001",
+      "fc-e2e-future-002",
+      "fc-e2e-future-003",
+      "fc-e2e-future-004",
+      "fc-e2e-future-005",
+      "fc-e2e-future-006",
+      "fc-e2e-future-007",
+      "fc-e2e-future-008"
+    ],
+    "reservations": {}
+  },
+  "reserved-ods": {
+    "purpose": "reserved in Glide WITH an ODS -> lock enforced; releasable by id",
+    "codes": [
+      "fc-e2e-reserved-ods-001",
+      "fc-e2e-reserved-ods-002",
+      "fc-e2e-reserved-ods-003",
+      "fc-e2e-reserved-ods-004",
+      "fc-e2e-reserved-ods-005",
+      "fc-e2e-reserved-ods-006",
+      "fc-e2e-reserved-ods-007",
+      "fc-e2e-reserved-ods-008",
+      "fc-e2e-reserved-ods-009",
+      "fc-e2e-reserved-ods-010",
+      "fc-e2e-reserved-ods-011",
+      "fc-e2e-reserved-ods-012"
+    ],
+    "reservations": {
+      "fc-e2e-reserved-ods-001": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000088",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-002": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000089",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-003": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000090",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-004": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000091",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-005": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000092",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-006": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000093",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-007": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000094",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-008": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000095",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-009": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000096",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-010": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000097",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-011": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000098",
+        "odsCode": "TESTODSA"
+      },
+      "fc-e2e-reserved-ods-012": {
+        "reservationId": "e2e00000-0000-4000-8000-000000000099",
+        "odsCode": "TESTODSA"
+      }
+    }
+  },
+  "reserved-noods": {
+    "purpose": "reserved in Glide with NO ODS -> fail closed, 403 voucher_reservation_ods_missing",
+    "codes": [
+      "fc-e2e-reserved-noods-001",
+      "fc-e2e-reserved-noods-002",
+      "fc-e2e-reserved-noods-003",
+      "fc-e2e-reserved-noods-004",
+      "fc-e2e-reserved-noods-005",
+      "fc-e2e-reserved-noods-006",
+      "fc-e2e-reserved-noods-007",
+      "fc-e2e-reserved-noods-008",
+      "fc-e2e-reserved-noods-009",
+      "fc-e2e-reserved-noods-010",
+      "fc-e2e-reserved-noods-011",
+      "fc-e2e-reserved-noods-012"
+    ],
+    "reservations": {
+      "fc-e2e-reserved-noods-001": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001100",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-002": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001101",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-003": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001102",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-004": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001103",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-005": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001104",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-006": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001105",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-007": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001106",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-008": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001107",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-009": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001108",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-010": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001109",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-011": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001110",
+        "odsCode": null
+      },
+      "fc-e2e-reserved-noods-012": {
+        "reservationId": "e2e00000-0000-4000-8000-000000001111",
+        "odsCode": null
+      }
+    }
+  }
+}

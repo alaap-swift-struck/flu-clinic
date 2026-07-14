@@ -1,0 +1,33 @@
+{
+  // Cloudflare Worker config for the FC2Y redemption API.
+  // Bindings mirror the live `flu-clinic` worker (Swift Struck account).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flu-clinic",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  "observability": { "enabled": true },
+
+  // The "Guest List" of Bearer API keys.
+  "kv_namespaces": [
+    { "binding": "AUTH_KEYS", "id": "aaf6381aff3d4f7d84f9689c88ea0736" }
+  ],
+
+  // One single-threaded turnstile per voucher code.
+  "durable_objects": {
+    "bindings": [
+      { "name": "VOUCHER_DO", "class_name": "VoucherDO" }
+    ]
+  },
+
+  // NOTE (deploy-time): staging is a fresh worker, so `new_sqlite_classes` is
+  // correct there. Before the FIRST redeploy to the EXISTING prod `flu-clinic`
+  // worker, confirm this matches its original migration (it may be `new_classes`)
+  // — a mismatch fails the deploy safely (nothing changes) but must be reconciled.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["VoucherDO"] }
+  ]
+
+  // Secrets (NOT stored here) already set on the deployed worker:
+  //   GLIDE_APP_ID, GLIDE_TEAM_KEY, GLIDE_TABLE_ID
+  // For local `wrangler dev`, put them in .dev.vars (gitignored).
+}

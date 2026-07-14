@@ -1,0 +1,15 @@
+{
+  "name": "flu-clinic",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FC2Y (Flu Clinic 2 You) redemption API — Cloudflare Worker + per-voucher Durable Object + Glide.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "dev:remote": "wrangler dev --remote",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.110.0"
+  }
+}

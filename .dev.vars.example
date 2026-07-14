@@ -1,0 +1,5 @@
+# Local secrets for `wrangler dev`. Copy to `.dev.vars` (gitignored) and fill in.
+# In production these are already set on the deployed worker as secrets — never commit real values.
+GLIDE_APP_ID=""
+GLIDE_TEAM_KEY=""
+GLIDE_TABLE_ID=""

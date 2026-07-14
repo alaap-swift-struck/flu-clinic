@@ -1,0 +1,2152 @@
+<title>FC2Y API — Verified Behaviour Reference</title>
+<style>
+  :root{
+    --ground:#FAFAFB; --panel:#FFFFFF; --sunk:#F3F5F7;
+    --ink:#171B24; --ink-2:#4C5665; --ink-3:#7C8798;
+    --rule:#E3E7EC; --rule-2:#CFD6DE;
+    --accent:#0B4F5C; --accent-soft:#E2EFF1;
+    --ok:#1B7A4B; --ok-soft:#E5F2EA;
+    --refused:#8F4A12; --refused-soft:#FAEDE1;
+    --crit:#A5312B; --crit-soft:#FAE9E8;
+    --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#0F1319; --panel:#161C24; --sunk:#1D242E;
+      --ink:#E8ECF1; --ink-2:#A7B2C0; --ink-3:#76818F;
+      --rule:#28303B; --rule-2:#3A4553;
+      --accent:#63C7CF; --accent-soft:#11333A;
+      --ok:#63CB90; --ok-soft:#123021;
+      --refused:#E0A067; --refused-soft:#33230F;
+      --crit:#E88C86; --crit-soft:#331917;
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0F1319; --panel:#161C24; --sunk:#1D242E;
+    --ink:#E8ECF1; --ink-2:#A7B2C0; --ink-3:#76818F;
+    --rule:#28303B; --rule-2:#3A4553;
+    --accent:#63C7CF; --accent-soft:#11333A;
+    --ok:#63CB90; --ok-soft:#123021;
+    --refused:#E0A067; --refused-soft:#33230F;
+    --crit:#E88C86; --crit-soft:#331917;
+  }
+  :root[data-theme="light"]{
+    --ground:#FAFAFB; --panel:#FFFFFF; --sunk:#F3F5F7;
+    --ink:#171B24; --ink-2:#4C5665; --ink-3:#7C8798;
+    --rule:#E3E7EC; --rule-2:#CFD6DE;
+    --accent:#0B4F5C; --accent-soft:#E2EFF1;
+    --ok:#1B7A4B; --ok-soft:#E5F2EA;
+    --refused:#8F4A12; --refused-soft:#FAEDE1;
+    --crit:#A5312B; --crit-soft:#FAE9E8;
+  }
+
+  body{ background:var(--ground); color:var(--ink); font-family:var(--sans);
+        line-height:1.6; -webkit-font-smoothing:antialiased; }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px 96px; }
+
+  /* ---- masthead ---- */
+  .mast{ padding:56px 0 28px; border-bottom:2px solid var(--ink); }
+  .eyebrow{ font-family:var(--mono); font-size:11.5px; letter-spacing:.13em;
+            text-transform:uppercase; color:var(--accent); margin-bottom:14px; }
+  .mast h1{ font-family:var(--serif); font-weight:600; font-size:clamp(30px,4.6vw,46px);
+            line-height:1.12; letter-spacing:-.01em; text-wrap:balance; margin:0 0 12px; }
+  .lede{ font-size:17px; color:var(--ink-2); max-width:62ch; margin:0; }
+
+  .facts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+          gap:1px; background:var(--rule); border:1px solid var(--rule);
+          margin-top:32px; }
+  .fact{ background:var(--panel); padding:16px 18px; }
+  .fact dt{ font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
+            text-transform:uppercase; color:var(--ink-3); margin-bottom:6px; }
+  .fact dd{ margin:0; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .fact dd.sm{ font-size:13px; font-weight:500; font-family:var(--mono);
+               word-break:break-all; line-height:1.45; }
+  .fact dd.pass{ color:var(--ok); }
+
+  /* ---- legend ---- */
+  .legend{ margin-top:24px; padding:14px 18px; background:var(--accent-soft);
+           border:1px solid var(--rule); font-size:14px; color:var(--ink-2); }
+  .legend b{ color:var(--ink); font-weight:600; }
+
+  /* ---- controls ---- */
+  .bar{ position:sticky; top:0; z-index:5; background:var(--ground);
+        border-bottom:1px solid var(--rule); padding:14px 0; margin-top:36px;
+        display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  #q{ flex:1 1 240px; min-width:200px; font-family:var(--mono); font-size:13px;
+      padding:9px 12px; color:var(--ink); background:var(--panel);
+      border:1px solid var(--rule-2); border-radius:0; }
+  #q:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .filters{ display:flex; gap:6px; }
+  .filters button{ font-family:var(--mono); font-size:12px; padding:8px 12px; cursor:pointer;
+                   color:var(--ink-2); background:var(--panel);
+                   border:1px solid var(--rule-2); border-radius:0; }
+  .filters button[aria-pressed="true"]{ background:var(--ink); color:var(--ground);
+                                        border-color:var(--ink); }
+  .filters button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+
+  .toc{ display:flex; flex-wrap:wrap; gap:0 18px; padding:14px 0 0; font-size:13px; }
+  .toc a{ color:var(--ink-3); text-decoration:none; font-family:var(--mono); font-size:12px; }
+  .toc a:hover, .toc a:focus-visible{ color:var(--accent); text-decoration:underline; }
+
+  /* ---- groups ---- */
+  .grp{ margin-top:56px; }
+  .grp-head{ display:flex; align-items:baseline; gap:14px;
+             border-bottom:1px solid var(--ink); padding-bottom:10px; }
+  .grp-head .num{ font-family:var(--mono); font-size:13px; color:var(--accent);
+                  font-weight:600; font-variant-numeric:tabular-nums; }
+  .grp-head h2{ font-family:var(--serif); font-size:23px; font-weight:600;
+                margin:0; flex:1; text-wrap:balance; letter-spacing:-.005em; }
+  .grp-head .count{ font-family:var(--mono); font-size:11.5px; color:var(--ink-3);
+                    white-space:nowrap; }
+
+  /* ---- scenarios ---- */
+  .sc{ padding:26px 0; border-bottom:1px solid var(--rule); }
+  .sc[hidden]{ display:none; }
+  .sc-head{ display:flex; align-items:baseline; gap:11px; flex-wrap:wrap; }
+  .tick{ color:var(--ok); font-weight:700; font-size:15px; }
+  .sc-head h3{ font-size:16.5px; font-weight:600; margin:0; flex:1; min-width:220px;
+               letter-spacing:-.005em; }
+
+  .chip{ font-family:var(--mono); font-size:11px; letter-spacing:.04em;
+         padding:3px 9px; white-space:nowrap; border:1px solid transparent; }
+  .chip b{ font-variant-numeric:tabular-nums; }
+  .chip-allowed{ background:var(--ok-soft); color:var(--ok); border-color:var(--ok); }
+  .chip-refused{ background:var(--refused-soft); color:var(--refused); border-color:var(--refused); }
+  .chip-crit{ background:var(--crit-soft); color:var(--crit); border-color:var(--crit); }
+
+  .sc-rule{ display:grid; grid-template-columns:max-content 1fr; gap:5px 16px;
+            margin:14px 0 18px; }
+  .sc-rule dt{ font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
+               text-transform:uppercase; color:var(--ink-3); padding-top:3px; }
+  .sc-rule dd{ margin:0; font-size:15px; max-width:70ch; }
+  .sc-rule dd.why{ color:var(--ink-2); }
+
+  .io{ display:grid; grid-template-columns:1fr 1fr; gap:1px;
+       background:var(--rule); border:1px solid var(--rule); }
+  .pane{ background:var(--panel); padding:14px 16px; min-width:0; }
+  .pane h4{ font-family:var(--mono); font-size:10.5px; letter-spacing:.1em;
+            text-transform:uppercase; color:var(--ink-3); margin:0 0 9px;
+            display:flex; justify-content:space-between; align-items:center; }
+  .stat{ font-variant-numeric:tabular-nums; color:var(--ink); font-weight:700; }
+  .line{ margin:0 0 9px; font-family:var(--mono); font-size:12.5px; word-break:break-all; }
+  .verb{ color:var(--accent); font-weight:700; }
+  .path{ color:var(--ink); }
+  .none{ margin:0; font-family:var(--mono); font-size:12.5px; color:var(--ink-3); }
+  pre{ margin:0; background:var(--sunk); padding:11px 12px; overflow-x:auto;
+       border:1px solid var(--rule); }
+  code{ font-family:var(--mono); font-size:12px; line-height:1.55; color:var(--ink); }
+  details summary{ cursor:pointer; font-family:var(--mono); font-size:12px;
+                   color:var(--accent); padding:5px 0; }
+  details summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  details[open] summary{ margin-bottom:9px; }
+
+  .empty{ padding:40px 0; color:var(--ink-3); font-family:var(--mono); font-size:13px; }
+  .foot{ margin-top:64px; padding-top:20px; border-top:1px solid var(--rule);
+         font-size:13px; color:var(--ink-3); }
+
+  @media (max-width:720px){ .io{ grid-template-columns:1fr; } .sc-rule{ grid-template-columns:1fr; gap:2px; } .sc-rule dt{ padding-top:9px; } }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+
+<div class="wrap">
+
+  <header class="mast">
+    <p class="eyebrow">Flu Clinic 2 You · Redemption API</p>
+    <h1>Verified behaviour reference</h1>
+    <p class="lede">Every rule the API enforces, every scenario it was tested against, and the
+      exact request and response recorded when each one was run against the live service and the
+      real Glide table.</p>
+
+    <dl class="facts">
+      <div class="fact"><dt>Scenarios</dt><dd>56</dd></div>
+      <div class="fact"><dt>Verified</dt><dd class="pass">56 / 56</dd></div>
+      <div class="fact"><dt>Endpoints</dt><dd>10</dd></div>
+      <div class="fact"><dt>Rule groups</dt><dd>12</dd></div>
+      <div class="fact"><dt>Run against</dt><dd class="sm">https://flu-clinic.swift-struck.workers.dev</dd></div>
+      <div class="fact"><dt>Recorded</dt><dd class="sm">2026-07-14 10:56 UTC</dd></div>
+    </dl>
+
+    <p class="legend"><b>Reading a refusal.</b> A <b>4xx</b> here is not a failure — it is the API
+      correctly turning something away. Every scenario below passed, including the ones that end in
+      a 403 or a 409. The green tick is the verdict; the status code is what the pharmacy's software
+      actually receives.</p>
+  </header>
+
+  <div class="bar">
+    <input id="q" type="search" placeholder="filter — try &quot;reserved&quot;, &quot;403&quot;, &quot;walk-in&quot;" aria-label="Filter scenarios" />
+    <div class="filters">
+      <button data-f="all" aria-pressed="true">all</button>
+      <button data-f="allowed" aria-pressed="false">allowed</button>
+      <button data-f="refused" aria-pressed="false">refused</button>
+    </div>
+  </div>
+
+  <nav class="toc" aria-label="Sections">
+    <a href="#g1">1. Router &amp; security — rejected at the edge, before any database work</a><a href="#g2">2. Sanitisation — pharmacists type and paste, so input is messy</a><a href="#g3">3. Read-only sub-endpoints on a healthy voucher</a><a href="#g4">4. Existence rule</a><a href="#g5">5. Activation rule — an unclaimed voucher cannot be used</a><a href="#g6">6. Redemption rule — a spent voucher is finished, permanently</a><a href="#g7">7. Season rules</a><a href="#g8">8. Walk-in redemption — RESERVATION IS NOT REQUIRED</a><a href="#g9">9. Double-spend &amp; concurrency</a><a href="#g10">10. Reserve — booking a voucher for one pharmacy</a><a href="#g11">11. The ODS lock on /redeem — the heart of the feature</a><a href="#g12">12. Release — cancellation and did-not-attend</a>
+  </nav>
+
+  <p class="empty" id="empty" hidden>Nothing matches that filter.</p>
+
+  
+<section class="grp" id="g1">
+  <header class="grp-head">
+    <span class="num">1</span>
+    <h2>Router &amp; security — rejected at the edge, before any database work</h2>
+    <span class="count">9 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="refused" data-text="a get request is refused post only {&quot;error&quot;:&quot;method_not_allowed&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>A GET request is refused</h3>
+    <span class="chip chip-refused"><b>405</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>POST only</dd>
+    <dt>Why</dt><dd class="why">The API mutates state. Allowing GET would let a voucher be spent by a link preview or a crawler.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">GET</span> <span class="path">/redeem</span></p>
+      <p class="none">no body</p>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">405</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;method_not_allowed&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="no authorization header every request must carry a bearer token {&quot;error&quot;:&quot;missing_or_malformed_bearer_auth_header&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>No Authorization header</h3>
+    <span class="chip chip-refused"><b>401</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Every request must carry a Bearer token</dd>
+    <dt>Why</dt><dd class="why">Without this, anyone who guessed a voucher code could redeem it.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">401</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;missing_or_malformed_bearer_auth_header&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="an unknown api key the key must exist in the kv guest list {&quot;error&quot;:&quot;unauthorized_api_access_credential_token&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>An unknown API key</h3>
+    <span class="chip chip-refused"><b>401</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The key must exist in the KV guest list</dd>
+    <dt>Why</dt><dd class="why">Keys are issued per provider group and can be revoked instantly by deleting them from KV.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">401</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;unauthorized_api_access_credential_token&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="an unknown endpoint path only the nine known paths are routed {&quot;error&quot;:&quot;requested_api_endpoint_resource_not_found&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>An unknown endpoint path</h3>
+    <span class="chip chip-refused"><b>404</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Only the nine known paths are routed</dd>
+    <dt>Why</dt><dd class="why">A typo in an integrator's URL fails loudly instead of silently doing nothing.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeemer</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">404</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;requested_api_endpoint_resource_not_found&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="/redeem without a pharmacy_code the six original endpoints require voucher_code and pharmacy_code {&quot;error&quot;:&quot;missing_required_voucher_code_or_pharmacy_code_parameters&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/redeem without a pharmacy_code</h3>
+    <span class="chip chip-refused"><b>422</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The six original endpoints require voucher_code AND pharmacy_code</dd>
+    <dt>Why</dt><dd class="why">We must always know which branch provided the service. This is the original 422 contract, unchanged.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-001&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">422</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;missing_required_voucher_code_or_pharmacy_code_parameters&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="/validate without a code /validate requires only a voucher code {&quot;error&quot;:&quot;missing_required_voucher_code_parameter&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/validate without a code</h3>
+    <span class="chip chip-refused"><b>422</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>/validate requires only a voucher code</dd>
+    <dt>Why</dt><dd class="why">A booking portal checking eligibility has no pharmacy to name yet, so the ODS is optional here.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/validate</span></p>
+      <pre><code>{}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">422</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;missing_required_voucher_code_parameter&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="/reserve without an appointmentdate /reserve requires code + odscode + appointmentdate {&quot;error&quot;:&quot;missing_required_reserve_parameters&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/reserve without an appointmentDate</h3>
+    <span class="chip chip-refused"><b>422</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>/reserve requires code + odsCode + appointmentDate</dd>
+    <dt>Why</dt><dd class="why">The appointment is what the auto-release deadline is computed from, so a reservation cannot exist without one.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">422</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;missing_required_reserve_parameters&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="/reserve with an unparseable appointmentdate the appointment date must be a real date {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;invalid_appointment_date&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/reserve with an unparseable appointmentDate</h3>
+    <span class="chip chip-refused"><b>422</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The appointment date must be a real date</dd>
+    <dt>Why</dt><dd class="why">Garbage in would produce a nonsense reservedUntil and a lock that never expires correctly.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+  &quot;appointmentDate&quot;: &quot;next tuesday-ish&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">422</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;invalid_appointment_date&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="/release without a reservationid /release requires code + reservationid {&quot;error&quot;:&quot;missing_required_release_parameters&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/release without a reservationId</h3>
+    <span class="chip chip-refused"><b>422</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>/release requires code + reservationId</dd>
+    <dt>Why</dt><dd class="why">The reservationId is what proves the caller owns the booking they are cancelling.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/release</span></p>
+      <pre><code>{
+  &quot;code&quot;: &quot;fc-e2e-reservable-002&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">422</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;missing_required_release_parameters&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g2">
+  <header class="grp-head">
+    <span class="num">2</span>
+    <h2>Sanitisation — pharmacists type and paste, so input is messy</h2>
+    <span class="count">2 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="allowed" data-text="uppercase code with leading/trailing spaces still resolves codes are trimmed and lowercased before the glide lookup {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_exists&quot;,&quot;data&quot;:{&quot;$rowindex&quot;:&quot;y30c&quot;,&quot;$rowid&quot;:&quot;xojxckmhqpiici4q.0li-w&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-fresh-002&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:&quot;&quot;,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;&quot;,&quot;n0nhk&quot;:&quot;&quot;,&quot;3ut4g&quot;:&quot;&quot;,&quot;s08cs&quot;:&quot;&quot;,&quot;m7dyw&quot;:&quot;&quot;,&quot;gws5p&quot;:&quot;&quot;,&quot;ebhpg&quot;:&quot;&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>UPPERCASE code with leading/trailing spaces still resolves</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Codes are trimmed and lowercased before the Glide lookup</dd>
+    <dt>Why</dt><dd class="why">Glide can only match exactly. Both sides are normalised, so casing and whitespace can never cause a false 'not found'.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/voucher_exists</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;   FC-E2E-FRESH-002  &quot;,
+  &quot;pharmacy_code&quot;: &quot; testodsa &quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;message&quot;: &quot;voucher_exists&quot;,
+  &quot;data&quot;: {
+    &quot;$rowIndex&quot;: &quot;Y30c&quot;,
+    &quot;$rowID&quot;: &quot;xoJXcKMhQpiIcI4q.0Li-w&quot;,
+    &quot;nU1fe&quot;: &quot;&quot;,
+    &quot;ucdcA&quot;: &quot;fc-e2e-fresh-002&quot;,
+    &quot;jUvWW&quot;: &quot;&quot;,
+    &quot;FGPcQ&quot;: &quot;&quot;,
+    &quot;c2DVD&quot;: &quot;&quot;,
+    &quot;rwt65&quot;: &quot;&quot;,
+    &quot;pSQBv&quot;: &quot;&quot;,
+    &quot;fIWxQ&quot;: &quot;&quot;,
+    &quot;ICKSG&quot;: &quot;&quot;,
+    &quot;lDvvS&quot;: &quot;&quot;,
+    &quot;YsmfI&quot;: &quot;&quot;,
+    &quot;PRjtB&quot;: true,
+    &quot;VR5ls&quot;: &quot;&quot;,
+    &quot;Gmh8H&quot;: &quot;&quot;,
+    &quot;Ng3Pu&quot;: &quot;&quot;,
+    &quot;QHYSb&quot;: &quot;&quot;,
+    &quot;K83Ne&quot;: &quot;&quot;,
+    &quot;kQDFK&quot;: &quot;&quot;,
+    &quot;P5Ba6&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
+    &quot;TACyQ&quot;: &quot;2026-12-01T06:30:00.000Z&quot;,
+    &quot;FQmBD&quot;: &quot;&quot;,
+    &quot;8ewhF&quot;: &quot;&quot;,
+    &quot;N0NHK&quot;: &quot;&quot;,
+    &quot;3Ut4G&quot;: &quot;&quot;,
+    &quot;s08CS&quot;: &quot;&quot;,
+    &quot;m7dYW&quot;: &quot;&quot;,
+    &quot;gwS5p&quot;: &quot;&quot;,
+    &quot;EbhPG&quot;: &quot;&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="bewell's parameter names are accepted as aliases redemption_code / odscode are synonyms for voucher_code / pharmacy_code {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_is_eligible&quot;,&quot;data&quot;:{&quot;activated&quot;:true,&quot;redeemed&quot;:false,&quot;reserved&quot;:false,&quot;reservationid&quot;:null,&quot;reservedodscode&quot;:null,&quot;reserveduntil&quot;:null,&quot;active_from&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2026-12-01t06:30:00.000z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>BeWell's parameter names are accepted as aliases</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>redemption_code / odsCode are synonyms for voucher_code / pharmacy_code</dd>
+    <dt>Why</dt><dd class="why">BeWell and the pharmacy integrations speak different vocabularies. Neither side has to change.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/validate</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;FC-E2E-FRESH-002&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;message&quot;: &quot;voucher_is_eligible&quot;,
+  &quot;data&quot;: {
+    &quot;activated&quot;: true,
+    &quot;redeemed&quot;: false,
+    &quot;reserved&quot;: false,
+    &quot;reservationId&quot;: null,
+    &quot;reservedOdsCode&quot;: null,
+    &quot;reservedUntil&quot;: null,
+    &quot;active_from&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
+    &quot;expires_after&quot;: &quot;2026-12-01T06:30:00.000Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g3">
+  <header class="grp-head">
+    <span class="num">3</span>
+    <h2>Read-only sub-endpoints on a healthy voucher</h2>
+    <span class="count">5 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="allowed" data-text="/voucher_exists the code must exist in glide {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_exists&quot;,&quot;data&quot;:{&quot;$rowindex&quot;:&quot;y30b&quot;,&quot;$rowid&quot;:&quot;gvzhrmn1sya4ga.4lqybza&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-fresh-001&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:&quot;&quot;,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;&quot;,&quot;n0nhk&quot;:&quot;&quot;,&quot;3ut4g&quot;:&quot;&quot;,&quot;s08cs&quot;:&quot;&quot;,&quot;m7dyw&quot;:&quot;&quot;,&quot;gws5p&quot;:&quot;&quot;,&quot;ebhpg&quot;:&quot;&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/voucher_exists</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The code must exist in Glide</dd>
+    <dt>Why</dt><dd class="why">The cheapest possible check, and it returns the raw row for custom client-side logic.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/voucher_exists</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;message&quot;: &quot;voucher_exists&quot;,
+  &quot;data&quot;: {
+    &quot;$rowIndex&quot;: &quot;Y30b&quot;,
+    &quot;$rowID&quot;: &quot;gVzHRMn1SYa4Ga.4lqYBzA&quot;,
+    &quot;nU1fe&quot;: &quot;&quot;,
+    &quot;ucdcA&quot;: &quot;fc-e2e-fresh-001&quot;,
+    &quot;jUvWW&quot;: &quot;&quot;,
+    &quot;FGPcQ&quot;: &quot;&quot;,
+    &quot;c2DVD&quot;: &quot;&quot;,
+    &quot;rwt65&quot;: &quot;&quot;,
+    &quot;pSQBv&quot;: &quot;&quot;,
+    &quot;fIWxQ&quot;: &quot;&quot;,
+    &quot;ICKSG&quot;: &quot;&quot;,
+    &quot;lDvvS&quot;: &quot;&quot;,
+    &quot;YsmfI&quot;: &quot;&quot;,
+    &quot;PRjtB&quot;: true,
+    &quot;VR5ls&quot;: &quot;&quot;,
+    &quot;Gmh8H&quot;: &quot;&quot;,
+    &quot;Ng3Pu&quot;: &quot;&quot;,
+    &quot;QHYSb&quot;: &quot;&quot;,
+    &quot;K83Ne&quot;: &quot;&quot;,
+    &quot;kQDFK&quot;: &quot;&quot;,
+    &quot;P5Ba6&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
+    &quot;TACyQ&quot;: &quot;2026-12-01T06:30:00.000Z&quot;,
+    &quot;FQmBD&quot;: &quot;&quot;,
+    &quot;8ewhF&quot;: &quot;&quot;,
+    &quot;N0NHK&quot;: &quot;&quot;,
+    &quot;3Ut4G&quot;: &quot;&quot;,
+    &quot;s08CS&quot;: &quot;&quot;,
+    &quot;m7dYW&quot;: &quot;&quot;,
+    &quot;gwS5p&quot;: &quot;&quot;,
+    &quot;EbhPG&quot;: &quot;&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="/voucher_activated the patient must have claimed the voucher online {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_is_activated&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/voucher_activated</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The patient must have claimed the voucher online</dd>
+    <dt>Why</dt><dd class="why">A voucher that was bought but never claimed is not yet anyone's entitlement.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/voucher_activated</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;message&quot;: &quot;voucher_is_activated&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="/is_redeemed the voucher must be unspent {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_is_available_for_use&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/is_redeemed</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The voucher must be unspent</dd>
+    <dt>Why</dt><dd class="why">Checks the local edge cache first, so a rapid re-scan is caught in ~2ms without waiting on Glide.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/is_redeemed</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;message&quot;: &quot;voucher_is_available_for_use&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="/expiry_check now must fall inside the season window {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_is_within_valid_season_dates&quot;,&quot;data&quot;:{&quot;active_from&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2026-12-01t06:30:00.000z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/expiry_check</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Now must fall inside the season window</dd>
+    <dt>Why</dt><dd class="why">Returns the actual season dates so the pharmacy UI can tell the patient when the voucher is valid.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/expiry_check</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;message&quot;: &quot;voucher_is_within_valid_season_dates&quot;,
+  &quot;data&quot;: {
+    &quot;active_from&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
+    &quot;expires_after&quot;: &quot;2026-12-01T06:30:00.000Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="/validate — all four checks in one call eligibility = exists + activated + unspent + in-season, and reports the reservation state {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_is_eligible&quot;,&quot;data&quot;:{&quot;activated&quot;:true,&quot;redeemed&quot;:false,&quot;reserved&quot;:false,&quot;reservationid&quot;:null,&quot;reservedodscode&quot;:null,&quot;reserveduntil&quot;:null,&quot;active_from&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2026-12-01t06:30:00.000z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/validate — all four checks in one call</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Eligibility = exists + activated + unspent + in-season, and reports the reservation state</dd>
+    <dt>Why</dt><dd class="why">One round trip for a booking portal instead of four, and it never locks anything.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/validate</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-fresh-001&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;message&quot;: &quot;voucher_is_eligible&quot;,
+  &quot;data&quot;: {
+    &quot;activated&quot;: true,
+    &quot;redeemed&quot;: false,
+    &quot;reserved&quot;: false,
+    &quot;reservationId&quot;: null,
+    &quot;reservedOdsCode&quot;: null,
+    &quot;reservedUntil&quot;: null,
+    &quot;active_from&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
+    &quot;expires_after&quot;: &quot;2026-12-01T06:30:00.000Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g4">
+  <header class="grp-head">
+    <span class="num">4</span>
+    <h2>Existence rule</h2>
+    <span class="count">1 scenario</span>
+  </header>
+  
+<article class="sc" data-outcome="refused" data-text="a code that does not exist unknown codes are rejected with 404 {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_not_found&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>A code that does not exist</h3>
+    <span class="chip chip-refused"><b>404</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Unknown codes are rejected with 404</dd>
+    <dt>Why</dt><dd class="why">Mistyped or invented codes fail cleanly and the pharmacist is told to re-check the code.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-this-code-is-invented&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">404</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_not_found&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g5">
+  <header class="grp-head">
+    <span class="num">5</span>
+    <h2>Activation rule — an unclaimed voucher cannot be used</h2>
+    <span class="count">4 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="refused" data-text="unactivated -&gt; /voucher_activated activation gates redemption and reservation {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_not_activated&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>unactivated -&gt; /voucher_activated</h3>
+    <span class="chip chip-refused"><b>400</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Activation gates redemption AND reservation</dd>
+    <dt>Why</dt><dd class="why">You cannot book or spend a voucher the patient has not claimed. The same gate guards every door.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/voucher_activated</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-unactivated-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">400</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_not_activated&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="unactivated -&gt; /redeem activation gates redemption and reservation {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_not_activated&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>unactivated -&gt; /redeem</h3>
+    <span class="chip chip-refused"><b>400</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Activation gates redemption AND reservation</dd>
+    <dt>Why</dt><dd class="why">You cannot book or spend a voucher the patient has not claimed. The same gate guards every door.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-unactivated-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">400</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_not_activated&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="unactivated -&gt; /validate activation gates redemption and reservation {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_not_activated&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>unactivated -&gt; /validate</h3>
+    <span class="chip chip-refused"><b>400</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Activation gates redemption AND reservation</dd>
+    <dt>Why</dt><dd class="why">You cannot book or spend a voucher the patient has not claimed. The same gate guards every door.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/validate</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-unactivated-001&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">400</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_not_activated&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="unactivated -&gt; /reserve activation gates redemption and reservation {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_not_activated&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>unactivated -&gt; /reserve</h3>
+    <span class="chip chip-refused"><b>400</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Activation gates redemption AND reservation</dd>
+    <dt>Why</dt><dd class="why">You cannot book or spend a voucher the patient has not claimed. The same gate guards every door.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-unactivated-001&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+  &quot;appointmentDate&quot;: &quot;2026-07-21T10:55:38.204Z&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">400</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_not_activated&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g6">
+  <header class="grp-head">
+    <span class="num">6</span>
+    <h2>Redemption rule — a spent voucher is finished, permanently</h2>
+    <span class="count">5 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="refused" data-text="already redeemed -&gt; /is_redeemed redeemed is a terminal state — it cannot be re-spent, re-booked or un-done {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_already_redeemed&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>already redeemed -&gt; /is_redeemed</h3>
+    <span class="chip chip-refused"><b>409</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done</dd>
+    <dt>Why</dt><dd class="why">The vaccine has been given. Nothing may reverse or reuse that, including a release.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/is_redeemed</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-redeemed-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">409</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_already_redeemed&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="already redeemed -&gt; /redeem redeemed is a terminal state — it cannot be re-spent, re-booked or un-done {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_already_redeemed&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>already redeemed -&gt; /redeem</h3>
+    <span class="chip chip-refused"><b>409</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done</dd>
+    <dt>Why</dt><dd class="why">The vaccine has been given. Nothing may reverse or reuse that, including a release.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-redeemed-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">409</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_already_redeemed&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="already redeemed -&gt; /validate redeemed is a terminal state — it cannot be re-spent, re-booked or un-done {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_already_redeemed&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>already redeemed -&gt; /validate</h3>
+    <span class="chip chip-refused"><b>409</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done</dd>
+    <dt>Why</dt><dd class="why">The vaccine has been given. Nothing may reverse or reuse that, including a release.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/validate</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-redeemed-001&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">409</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_already_redeemed&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="already redeemed -&gt; /reserve redeemed is a terminal state — it cannot be re-spent, re-booked or un-done {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_already_redeemed&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>already redeemed -&gt; /reserve</h3>
+    <span class="chip chip-refused"><b>409</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done</dd>
+    <dt>Why</dt><dd class="why">The vaccine has been given. Nothing may reverse or reuse that, including a release.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-redeemed-001&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+  &quot;appointmentDate&quot;: &quot;2026-07-21T10:55:43.020Z&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">409</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_already_redeemed&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="already redeemed -&gt; /release redeemed is a terminal state — it cannot be re-spent, re-booked or un-done {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_already_redeemed&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>already redeemed -&gt; /release</h3>
+    <span class="chip chip-refused"><b>409</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done</dd>
+    <dt>Why</dt><dd class="why">The vaccine has been given. Nothing may reverse or reuse that, including a release.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/release</span></p>
+      <pre><code>{
+  &quot;code&quot;: &quot;fc-e2e-redeemed-001&quot;,
+  &quot;reservationId&quot;: &quot;anything&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">409</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_already_redeemed&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g7">
+  <header class="grp-head">
+    <span class="num">7</span>
+    <h2>Season rules</h2>
+    <span class="count">5 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="refused" data-text="season has closed -&gt; /expiry_check now must be before the season end date {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_expired&quot;,&quot;active_from&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2026-06-01t06:30:00.000z&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>season has closed -&gt; /expiry_check</h3>
+    <span class="chip chip-refused"><b>403</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Now must be before the season end date</dd>
+    <dt>Why</dt><dd class="why">The 403 carries the real dates so the patient can be told exactly when the voucher was valid.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/expiry_check</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-expired-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">403</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_expired&quot;,
+  &quot;active_from&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
+  &quot;expires_after&quot;: &quot;2026-06-01T06:30:00.000Z&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="season has closed -&gt; /redeem an out-of-season voucher cannot be spent {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_expired&quot;,&quot;active_from&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2026-06-01t06:30:00.000z&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>season has closed -&gt; /redeem</h3>
+    <span class="chip chip-refused"><b>403</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>An out-of-season voucher cannot be spent</dd>
+    <dt>Why</dt><dd class="why">Vouchers are funded per season; spending one outside its window breaks reconciliation.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-expired-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">403</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_expired&quot;,
+  &quot;active_from&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
+  &quot;expires_after&quot;: &quot;2026-06-01T06:30:00.000Z&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="season has closed -&gt; /reserve an out-of-season voucher cannot even be booked {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_expired&quot;,&quot;active_from&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2026-06-01t06:30:00.000z&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>season has closed -&gt; /reserve</h3>
+    <span class="chip chip-refused"><b>403</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>An out-of-season voucher cannot even be booked</dd>
+    <dt>Why</dt><dd class="why">Blocking at booking time stops a patient turning up to an appointment that could never be honoured.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-expired-001&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+  &quot;appointmentDate&quot;: &quot;2026-07-21T10:55:49.373Z&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">403</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_expired&quot;,
+  &quot;active_from&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
+  &quot;expires_after&quot;: &quot;2026-06-01T06:30:00.000Z&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="season has not opened yet -&gt; /redeem now must be after the season start date {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_not_yet_valid&quot;,&quot;active_from&quot;:&quot;2027-01-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2027-12-01t06:30:00.000z&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>season has not opened yet -&gt; /redeem</h3>
+    <span class="chip chip-refused"><b>403</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Now must be after the season start date</dd>
+    <dt>Why</dt><dd class="why">The mirror image of expiry — a next-season voucher cannot be spent early.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-future-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">403</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_not_yet_valid&quot;,
+  &quot;active_from&quot;: &quot;2027-01-01T06:30:00.000Z&quot;,
+  &quot;expires_after&quot;: &quot;2027-12-01T06:30:00.000Z&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="season has not opened yet -&gt; /reserve a not-yet-valid voucher cannot be booked {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_not_yet_valid&quot;,&quot;active_from&quot;:&quot;2027-01-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2027-12-01t06:30:00.000z&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>season has not opened yet -&gt; /reserve</h3>
+    <span class="chip chip-refused"><b>403</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>A not-yet-valid voucher cannot be booked</dd>
+    <dt>Why</dt><dd class="why">Same reason as expiry: never let a booking exist that cannot be fulfilled.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-future-001&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+  &quot;appointmentDate&quot;: &quot;2026-07-21T10:55:50.948Z&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">403</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_not_yet_valid&quot;,
+  &quot;active_from&quot;: &quot;2027-01-01T06:30:00.000Z&quot;,
+  &quot;expires_after&quot;: &quot;2027-12-01T06:30:00.000Z&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g8">
+  <header class="grp-head">
+    <span class="num">8</span>
+    <h2>Walk-in redemption — RESERVATION IS NOT REQUIRED</h2>
+    <span class="count">2 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="allowed" data-text="an unreserved voucher redeems at any pharmacy reservation is an optional lock, never a prerequisite {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-14t10:55:52.454z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>An unreserved voucher redeems at any pharmacy</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Reservation is an OPTIONAL lock, never a prerequisite</dd>
+    <dt>Why</dt><dd class="why">The most important guarantee of the whole change: pharmacies that never touch BeWell are completely unaffected.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;  FC-E2E-FRESH-005 &quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSB&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;code&quot;: 200,
+  &quot;message&quot;: &quot;voucher_successfully_redeemed&quot;,
+  &quot;data&quot;: {
+    &quot;redeemed_at&quot;: &quot;2026-07-14T10:55:52.454Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="glide is correctly mutated by a redemption redeeming writes redeemed, the pharmacy code and a utc timestamp {&quot;$rowindex&quot;:&quot;y30f&quot;,&quot;$rowid&quot;:&quot;y9oqcyort7ui2mv22yifwq&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-fresh-005&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;2026-07-14t10:55:52.454z&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:true,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;testodsb&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;&quot;,&quot;n0nhk&quot;:&quot;&quot;,&quot;3ut4g&quot;:&quot;&quot;,&quot;s08cs&quot;:&quot;&quot;,&quot;m7dyw&quot;:&quot;&quot;,&quot;gws5p&quot;:&quot;&quot;,&quot;ebhpg&quot;:false}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Glide is correctly mutated by a redemption</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Redeeming writes Redeemed, the pharmacy code and a UTC timestamp</dd>
+    <dt>Why</dt><dd class="why">Proof the write actually lands in Glide — read straight back out of the table.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">read-back</span> <span class="path">/voucher_exists (the Glide row)</span></p>
+      <p class="none">no body</p>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;ucdcA&quot;: &quot;fc-e2e-fresh-005&quot;,
+  &quot;YsmfI&quot;: true,
+  &quot;Ng3Pu&quot;: &quot;TESTODSB&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g9">
+  <header class="grp-head">
+    <span class="num">9</span>
+    <h2>Double-spend &amp; concurrency</h2>
+    <span class="count">3 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="allowed" data-text="first scan wins a valid voucher redeems once {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-14t10:55:54.543z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>First scan wins</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>A valid voucher redeems once</dd>
+    <dt>Why</dt><dd class="why">The happy path.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-006&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;code&quot;: 200,
+  &quot;message&quot;: &quot;voucher_successfully_redeemed&quot;,
+  &quot;data&quot;: {
+    &quot;redeemed_at&quot;: &quot;2026-07-14T10:55:54.543Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="the second scan is blocked a voucher can never be spent twice {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_already_redeemed&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>The second scan is blocked</h3>
+    <span class="chip chip-refused"><b>409</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>A voucher can never be spent twice</dd>
+    <dt>Why</dt><dd class="why">Caught by the edge cache in ~2ms, without even waiting for Glide to finish syncing.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-006&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">409</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_already_redeemed&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="20 simultaneous scans of one code exactly one redemption succeeds; every other request loses {&quot;successes&quot;:1,&quot;conflicts&quot;:19,&quot;race_conditions&quot;:0}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>20 simultaneous scans of ONE code</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Exactly one redemption succeeds; every other request loses</dd>
+    <dt>Why</dt><dd class="why">The Durable Object forces same-code requests into a single-file queue, so two pharmacies scanning the same code in the same millisecond cannot both win. This is the race condition the whole architecture exists to kill.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST x20 (parallel)</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-concurrency-002&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;successes&quot;: 1,
+  &quot;conflicts&quot;: 19,
+  &quot;race_conditions&quot;: 0
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g10">
+  <header class="grp-head">
+    <span class="num">10</span>
+    <h2>Reserve — booking a voucher for one pharmacy</h2>
+    <span class="count">7 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="allowed" data-text="reserve a free voucher activated -&gt; reserved, locked to the reserving ods {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_reserved&quot;,&quot;data&quot;:{&quot;reservationid&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;reserveduntil&quot;:&quot;2026-09-10t12:00:00.000z&quot;,&quot;odscode&quot;:&quot;testodsa&quot;,&quot;appointmentdate&quot;:&quot;2026-09-10t10:00:00.000z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Reserve a free voucher</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Activated -&gt; Reserved, locked to the reserving ODS</dd>
+    <dt>Why</dt><dd class="why">Returns a reservationId (BeWell stores it to reschedule or cancel) and a reservedUntil deadline.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+  &quot;service&quot;: &quot;Flu vaccination&quot;,
+  &quot;appointmentDate&quot;: &quot;2026-09-10T10:00:00.000Z&quot;,
+  &quot;appointmentUuid&quot;: &quot;e2e-appt-lifecycle&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;code&quot;: 200,
+  &quot;message&quot;: &quot;voucher_successfully_reserved&quot;,
+  &quot;data&quot;: {
+    &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+    &quot;reservedUntil&quot;: &quot;2026-09-10T12:00:00.000Z&quot;,
+    &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+    &quot;appointmentDate&quot;: &quot;2026-09-10T10:00:00.000Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="reserveduntil = appointment + the auto-release buffer the hold lasts 120 minutes past the appointment (auto_release_buffer_minutes) {&quot;appointmentdate&quot;:&quot;2026-09-10t10:00:00.000z&quot;,&quot;reserveduntil&quot;:&quot;2026-09-10t12:00:00.000z&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>reservedUntil = appointment + the auto-release buffer</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The hold lasts 120 minutes past the appointment (AUTO_RELEASE_BUFFER_MINUTES)</dd>
+    <dt>Why</dt><dd class="why">After that window the Durable Object's alarm auto-releases the voucher, so a no-show never strands it.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">—</span> <span class="path">arithmetic on the /reserve response</span></p>
+      <p class="none">no body</p>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;appointmentDate&quot;: &quot;2026-09-10T10:00:00.000Z&quot;,
+  &quot;reservedUntil&quot;: &quot;2026-09-10T12:00:00.000Z&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="glide is correctly mutated by a reservation reserving writes reserved, the id, the ods, the deadline, the service and the appointment {&quot;$rowindex&quot;:&quot;y30w&quot;,&quot;$rowid&quot;:&quot;k4wv4pkvtakieazwbjv09a&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:&quot;&quot;,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;n0nhk&quot;:&quot;testodsa&quot;,&quot;3ut4g&quot;:&quot;2026-09-10t12:00:00.000z&quot;,&quot;s08cs&quot;:&quot;flu vaccination&quot;,&quot;m7dyw&quot;:&quot;2026-09-10t10:00:00.000z&quot;,&quot;gws5p&quot;:&quot;e2e-appt-lifecycle&quot;,&quot;ebhpg&quot;:true}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Glide is correctly mutated by a reservation</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Reserving writes Reserved, the id, the ODS, the deadline, the service and the appointment</dd>
+    <dt>Why</dt><dd class="why">Proof the reservation columns actually land in Glide.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">read-back</span> <span class="path">/voucher_exists (the Glide row)</span></p>
+      <p class="none">no body</p>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;ucdcA&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;EbhPG&quot;: true,
+  &quot;8ewhF&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+  &quot;N0NHK&quot;: &quot;TESTODSA&quot;,
+  &quot;s08CS&quot;: &quot;Flu vaccination&quot;,
+  &quot;gwS5p&quot;: &quot;e2e-appt-lifecycle&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="/validate now reports the lock validate is read-only but reservation-aware {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_is_eligible&quot;,&quot;data&quot;:{&quot;activated&quot;:true,&quot;redeemed&quot;:false,&quot;reserved&quot;:true,&quot;reservationid&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;reservedodscode&quot;:&quot;testodsa&quot;,&quot;reserveduntil&quot;:&quot;2026-09-10t12:00:00.000z&quot;,&quot;active_from&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2026-12-01t06:30:00.000z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>/validate now reports the lock</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Validate is read-only but reservation-aware</dd>
+    <dt>Why</dt><dd class="why">BeWell can see who holds a voucher without touching it.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/validate</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;message&quot;: &quot;voucher_is_eligible&quot;,
+  &quot;data&quot;: {
+    &quot;activated&quot;: true,
+    &quot;redeemed&quot;: false,
+    &quot;reserved&quot;: true,
+    &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+    &quot;reservedOdsCode&quot;: &quot;TESTODSA&quot;,
+    &quot;reservedUntil&quot;: &quot;2026-09-10T12:00:00.000Z&quot;,
+    &quot;active_from&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
+    &quot;expires_after&quot;: &quot;2026-12-01T06:30:00.000Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="re-sending the same reservationid reschedules in place a reschedule updates the booking; it never creates a second reservation {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_reserved&quot;,&quot;data&quot;:{&quot;reservationid&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;reserveduntil&quot;:&quot;2026-09-20t16:00:00.000z&quot;,&quot;odscode&quot;:&quot;testodsa&quot;,&quot;appointmentdate&quot;:&quot;2026-09-20t14:00:00.000z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Re-sending the SAME reservationId reschedules in place</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>A reschedule updates the booking; it never creates a second reservation</dd>
+    <dt>Why</dt><dd class="why">When a patient moves their appointment, BeWell re-calls /reserve with the existing id. The timestamps move, the id does not.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+  &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+  &quot;appointmentDate&quot;: &quot;2026-09-20T14:00:00.000Z&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;code&quot;: 200,
+  &quot;message&quot;: &quot;voucher_successfully_reserved&quot;,
+  &quot;data&quot;: {
+    &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+    &quot;reservedUntil&quot;: &quot;2026-09-20T16:00:00.000Z&quot;,
+    &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+    &quot;appointmentDate&quot;: &quot;2026-09-20T14:00:00.000Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="a different booking cannot reserve it one voucher, one live reservation {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_already_reserved&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>A DIFFERENT booking cannot reserve it</h3>
+    <span class="chip chip-refused"><b>409</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>One voucher, one live reservation</dd>
+    <dt>Why</dt><dd class="why">One voucher = one patient = one vaccine = one slot. Two pharmacies cannot both hold it.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSB&quot;,
+  &quot;appointmentDate&quot;: &quot;2026-07-21T10:56:15.200Z&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">409</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_already_reserved&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="a voucher already reserved in glide cannot be re-reserved the lock is honoured no matter who created it {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_already_reserved&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>A voucher already reserved in Glide cannot be re-reserved</h3>
+    <span class="chip chip-refused"><b>409</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The lock is honoured no matter who created it</dd>
+    <dt>Why</dt><dd class="why">Reservations written directly into Glide are respected exactly like ones made through /reserve.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-reserved-ods-004&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSB&quot;,
+  &quot;appointmentDate&quot;: &quot;2026-07-21T10:56:16.089Z&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">409</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_already_reserved&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g11">
+  <header class="grp-head">
+    <span class="num">11</span>
+    <h2>The ODS lock on /redeem — the heart of the feature</h2>
+    <span class="count">6 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="refused" data-text="*** a different pharmacy cannot redeem a reserved voucher *** while held, only the reserving ods may spend it {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_reserved_for_another_pharmacy&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>*** A DIFFERENT pharmacy CANNOT redeem a reserved voucher ***</h3>
+    <span class="chip chip-refused"><b>403</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>While held, only the reserving ODS may spend it</dd>
+    <dt>Why</dt><dd class="why">The fraud stopper: a voucher booked at branch A cannot be walked into branch B and spent.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSB&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">403</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_reserved_for_another_pharmacy&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="...and the blocked voucher is still unspent a refused redemption must not mutate anything {&quot;$rowindex&quot;:&quot;y30w&quot;,&quot;$rowid&quot;:&quot;k4wv4pkvtakieazwbjv09a&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:&quot;&quot;,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;n0nhk&quot;:&quot;testodsa&quot;,&quot;3ut4g&quot;:&quot;2026-09-20t16:00:00.000z&quot;,&quot;s08cs&quot;:&quot;flu vaccination&quot;,&quot;m7dyw&quot;:&quot;2026-09-20t14:00:00.000z&quot;,&quot;gws5p&quot;:&quot;e2e-appt-lifecycle&quot;,&quot;ebhpg&quot;:true}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>...and the blocked voucher is still UNSPENT</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>A refused redemption must not mutate anything</dd>
+    <dt>Why</dt><dd class="why">Proof the 403 is a true block, not a partial write.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">read-back</span> <span class="path">/voucher_exists (the Glide row)</span></p>
+      <p class="none">no body</p>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;ucdcA&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;YsmfI&quot;: &quot;&quot;,
+  &quot;EbhPG&quot;: true
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="a glide-made reservation also enforces its ods the lock works on reservations we did not create {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_reserved_for_another_pharmacy&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>A Glide-made reservation ALSO enforces its ODS</h3>
+    <span class="chip chip-refused"><b>403</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The lock works on reservations we did not create</dd>
+    <dt>Why</dt><dd class="why">fc-e2e-reserved-ods-001 was reserved for TESTODSA directly in Glide. TESTODSB is refused.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-reserved-ods-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSB&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">403</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_reserved_for_another_pharmacy&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="reserved but with no ods on record -&gt; nobody may spend it (fail closed) a lock with no identifiable holder is not spendable by anyone {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;voucher_reservation_ods_missing&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Reserved but with NO ODS on record -&gt; nobody may spend it (fail closed)</h3>
+    <span class="chip chip-refused"><b>403</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>A lock with no identifiable holder is not spendable by anyone</dd>
+    <dt>Why</dt><dd class="why">Previously this silently disabled the lock and let ANY pharmacy redeem. It now fails closed until released.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-reserved-noods-001&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">403</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;voucher_reservation_ods_missing&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="the reserving pharmacy can redeem the holder fulfils its own booking {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-14t10:56:22.916z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>The RESERVING pharmacy CAN redeem</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>The holder fulfils its own booking</dd>
+    <dt>Why</dt><dd class="why">The patient attended; the pharmacist marks them present and the voucher is spent.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-reserved-ods-003&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;code&quot;: 200,
+  &quot;message&quot;: &quot;voucher_successfully_redeemed&quot;,
+  &quot;data&quot;: {
+    &quot;redeemed_at&quot;: &quot;2026-07-14T10:56:22.916Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="redeeming a reserved voucher clears the hold but keeps the audit trail redeemed=true, reserved=false, reservation id/ods retained {&quot;$rowindex&quot;:&quot;y322&quot;,&quot;$rowid&quot;:&quot;e19eysx3rxcmib5xalf0ba&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reserved-ods-003&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;2026-07-14t10:56:22.916z&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:true,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;testodsa&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;e2e00000-0000-4000-8000-000000000090&quot;,&quot;n0nhk&quot;:&quot;testodsa&quot;,&quot;3ut4g&quot;:&quot;2026-08-15t06:30:00.000z&quot;,&quot;s08cs&quot;:&quot;flu vaccination&quot;,&quot;m7dyw&quot;:&quot;2026-08-15t04:30:00.000z&quot;,&quot;gws5p&quot;:&quot;e2e-appt-0090&quot;,&quot;ebhpg&quot;:false}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Redeeming a reserved voucher clears the hold but KEEPS the audit trail</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Redeemed=true, Reserved=false, reservation id/ODS retained</dd>
+    <dt>Why</dt><dd class="why">The voucher is no longer held (it is spent), but we can still see which booking led to the jab.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">read-back</span> <span class="path">/voucher_exists (the Glide row)</span></p>
+      <p class="none">no body</p>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;ucdcA&quot;: &quot;fc-e2e-reserved-ods-003&quot;,
+  &quot;YsmfI&quot;: true,
+  &quot;EbhPG&quot;: false,
+  &quot;8ewhF&quot;: &quot;e2e00000-0000-4000-8000-000000000090&quot;,
+  &quot;N0NHK&quot;: &quot;TESTODSA&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+<section class="grp" id="g12">
+  <header class="grp-head">
+    <span class="num">12</span>
+    <h2>Release — cancellation and did-not-attend</h2>
+    <span class="count">7 scenarios</span>
+  </header>
+  
+<article class="sc" data-outcome="allowed" data-text="release with the correct reservationid reserved -&gt; activated, all reservation fields cleared {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_reservation_released&quot;,&quot;data&quot;:{&quot;voucher_code&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;reservationid&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Release with the correct reservationId</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Reserved -&gt; Activated, all reservation fields cleared</dd>
+    <dt>Why</dt><dd class="why">The patient cancelled or did not attend. The voucher must go straight back into circulation.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/release</span></p>
+      <pre><code>{
+  &quot;code&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSA&quot;,
+  &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;code&quot;: 200,
+  &quot;message&quot;: &quot;voucher_reservation_released&quot;,
+  &quot;data&quot;: {
+    &quot;voucher_code&quot;: &quot;fc-e2e-reservable-002&quot;,
+    &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="glide is correctly reverted by a release reserved=false and every reservation column is emptied {&quot;$rowindex&quot;:&quot;y30w&quot;,&quot;$rowid&quot;:&quot;k4wv4pkvtakieazwbjv09a&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:&quot;&quot;,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;&quot;,&quot;n0nhk&quot;:&quot;&quot;,&quot;3ut4g&quot;:&quot;&quot;,&quot;s08cs&quot;:&quot;&quot;,&quot;m7dyw&quot;:&quot;&quot;,&quot;gws5p&quot;:&quot;&quot;,&quot;ebhpg&quot;:false}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Glide is correctly reverted by a release</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Reserved=false and EVERY reservation column is emptied</dd>
+    <dt>Why</dt><dd class="why">Glide's cheap PATCH silently ignores empty values, so clearing goes through the mutations endpoint. Without that, a release left the id, ODS, deadline and appointment stranded on the row.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">read-back</span> <span class="path">/voucher_exists (the Glide row)</span></p>
+      <p class="none">no body</p>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;ucdcA&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;EbhPG&quot;: false,
+  &quot;8ewhF&quot;: &quot;&quot;,
+  &quot;N0NHK&quot;: &quot;&quot;,
+  &quot;3Ut4G&quot;: &quot;&quot;,
+  &quot;s08CS&quot;: &quot;&quot;,
+  &quot;m7dYW&quot;: &quot;&quot;,
+  &quot;gwS5p&quot;: &quot;&quot;,
+  &quot;YsmfI&quot;: &quot;&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="...and it is immediately re-bookable by the other pharmacy a released voucher returns to the pool {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_reserved&quot;,&quot;data&quot;:{&quot;reservationid&quot;:&quot;cbf3c8ba-cfa7-48f6-b8f6-66958bec9b0e&quot;,&quot;reserveduntil&quot;:&quot;2026-07-24t12:56:26.318z&quot;,&quot;odscode&quot;:&quot;testodsb&quot;,&quot;appointmentdate&quot;:&quot;2026-07-24t10:56:26.318z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>...and it is immediately re-bookable by the OTHER pharmacy</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>A released voucher returns to the pool</dd>
+    <dt>Why</dt><dd class="why">The whole point of release: the slot frees up so someone else can have it.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
+      <pre><code>{
+  &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;,
+  &quot;odsCode&quot;: &quot;TESTODSB&quot;,
+  &quot;appointmentDate&quot;: &quot;2026-07-24T10:56:26.318Z&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;code&quot;: 200,
+  &quot;message&quot;: &quot;voucher_successfully_reserved&quot;,
+  &quot;data&quot;: {
+    &quot;reservationId&quot;: &quot;cbf3c8ba-cfa7-48f6-b8f6-66958bec9b0e&quot;,
+    &quot;reservedUntil&quot;: &quot;2026-07-24T12:56:26.318Z&quot;,
+    &quot;odsCode&quot;: &quot;TESTODSB&quot;,
+    &quot;appointmentDate&quot;: &quot;2026-07-24T10:56:26.318Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="release with the wrong reservationid is refused only the booking that holds the voucher may release it {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;reservation_mismatch&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Release with the WRONG reservationId is refused</h3>
+    <span class="chip chip-refused"><b>409</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Only the booking that holds the voucher may release it</dd>
+    <dt>Why</dt><dd class="why">Otherwise any caller could cancel someone else's appointment.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/release</span></p>
+      <pre><code>{
+  &quot;code&quot;: &quot;fc-e2e-reserved-ods-004&quot;,
+  &quot;reservationId&quot;: &quot;not-your-booking&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">409</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;reservation_mismatch&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="refused" data-text="releasing a voucher that was never reserved there must be something to release {&quot;error&quot;:&quot;business_logic_violation&quot;,&quot;details&quot;:&quot;reservation_not_found&quot;}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>Releasing a voucher that was never reserved</h3>
+    <span class="chip chip-refused"><b>404</b> refused</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>There must be something to release</dd>
+    <dt>Why</dt><dd class="why">Tells BeWell its state is out of sync rather than silently doing nothing.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/release</span></p>
+      <pre><code>{
+  &quot;code&quot;: &quot;fc-e2e-reservable-003&quot;,
+  &quot;reservationId&quot;: &quot;no-such-booking&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">404</span></h4>
+      <pre><code>{
+  &quot;error&quot;: &quot;business_logic_violation&quot;,
+  &quot;details&quot;: &quot;reservation_not_found&quot;
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="a no-ods reservation can still be released (the escape hatch) release is always available to un-stick a fail-closed voucher {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_reservation_released&quot;,&quot;data&quot;:{&quot;voucher_code&quot;:&quot;fc-e2e-reserved-noods-003&quot;,&quot;reservationid&quot;:&quot;e2e00000-0000-4000-8000-000000001102&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>A no-ODS reservation CAN still be released (the escape hatch)</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>Release is always available to un-stick a fail-closed voucher</dd>
+    <dt>Why</dt><dd class="why">Fail-closed must never mean permanently stuck. Releasing it returns the voucher to normal service.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/release</span></p>
+      <pre><code>{
+  &quot;code&quot;: &quot;fc-e2e-reserved-noods-003&quot;,
+  &quot;reservationId&quot;: &quot;e2e00000-0000-4000-8000-000000001102&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;code&quot;: 200,
+  &quot;message&quot;: &quot;voucher_reservation_released&quot;,
+  &quot;data&quot;: {
+    &quot;voucher_code&quot;: &quot;fc-e2e-reserved-noods-003&quot;,
+    &quot;reservationId&quot;: &quot;e2e00000-0000-4000-8000-000000001102&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+<article class="sc" data-outcome="allowed" data-text="...and once released it redeems normally again a freed voucher behaves like any other {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-14t10:56:32.513z&quot;}}">
+  <header class="sc-head">
+    <span class="tick" aria-label="verified">✓</span>
+    <h3>...and once released it redeems normally again</h3>
+    <span class="chip chip-allowed"><b>200</b> allowed</span>
+  </header>
+
+  <dl class="sc-rule">
+    <dt>Rule</dt><dd>A freed voucher behaves like any other</dd>
+    <dt>Why</dt><dd class="why">Closes the loop: fail-closed is a temporary block, not a death sentence.</dd>
+  </dl>
+
+  <div class="io">
+    <section class="pane">
+      <h4>Request</h4>
+      <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
+      <pre><code>{
+  &quot;voucher_code&quot;: &quot;fc-e2e-reserved-noods-003&quot;,
+  &quot;pharmacy_code&quot;: &quot;TESTODSB&quot;
+}</code></pre>
+    </section>
+    <section class="pane">
+      <h4>Response <span class="stat">200</span></h4>
+      <pre><code>{
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;code&quot;: 200,
+  &quot;message&quot;: &quot;voucher_successfully_redeemed&quot;,
+  &quot;data&quot;: {
+    &quot;redeemed_at&quot;: &quot;2026-07-14T10:56:32.513Z&quot;
+  }
+}</code></pre>
+    </section>
+  </div>
+</article>
+</section>
+
+  <footer class="foot">
+    Evidence captured by <code>scripts/e2e-full.mjs</code> against the live worker and the real
+    Glide voucher table. Re-runnable at any time — the suite selects unused test rows on each run.
+  </footer>
+</div>
+
+<script>
+  const q = document.getElementById("q");
+  const buttons = [...document.querySelectorAll(".filters button")];
+  const cards = [...document.querySelectorAll(".sc")];
+  const empty = document.getElementById("empty");
+  let mode = "all";
+
+  function apply(){
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    for (const card of cards){
+      const okMode = mode === "all" || card.dataset.outcome === mode;
+      const okTerm = !term || card.dataset.text.includes(term);
+      const show = okMode && okTerm;
+      card.hidden = !show;
+      if (show) shown++;
+    }
+    for (const grp of document.querySelectorAll(".grp")){
+      grp.hidden = ![...grp.querySelectorAll(".sc")].some(c => !c.hidden);
+    }
+    empty.hidden = shown > 0;
+  }
+
+  q.addEventListener("input", apply);
+  buttons.forEach(b => b.addEventListener("click", () => {
+    mode = b.dataset.f;
+    buttons.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    apply();
+  }));
+</script>

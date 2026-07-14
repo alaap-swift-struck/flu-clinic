@@ -299,6 +299,72 @@ export class VoucherDO {
 
 // --- SECTION 4: EDGE ROUTER (THE BOUNCER) ----------------------------------
 
+/**
+ * Route table — maps each public path to its internal Durable Object action and
+ * the parameters that must be present on the request.
+ *
+ * Declaring the contract per-route (rather than one global check) means the
+ * existing pharmacy endpoints keep requiring voucher_code + pharmacy_code and
+ * keep their exact 422 error code, while new endpoints can require what they
+ * actually need. Adding an endpoint is a one-line change.
+ */
+const ROUTE_TABLE = {
+  "/voucher_exists": {
+    action: "check_existence_only",
+    requires: ["voucher_code", "pharmacy_code"],
+    missing_error: "missing_required_voucher_code_or_pharmacy_code_parameters",
+  },
+  "/voucher_activated": {
+    action: "check_activation_only",
+    requires: ["voucher_code", "pharmacy_code"],
+    missing_error: "missing_required_voucher_code_or_pharmacy_code_parameters",
+  },
+  "/expiry_check": {
+    action: "check_expiry_only",
+    requires: ["voucher_code", "pharmacy_code"],
+    missing_error: "missing_required_voucher_code_or_pharmacy_code_parameters",
+  },
+  "/is_redeemed": {
+    action: "check_redemption_only",
+    requires: ["voucher_code", "pharmacy_code"],
+    missing_error: "missing_required_voucher_code_or_pharmacy_code_parameters",
+  },
+  "/redeem": {
+    action: "execute_master_redemption",
+    requires: ["voucher_code", "pharmacy_code"],
+    missing_error: "missing_required_voucher_code_or_pharmacy_code_parameters",
+  },
+  "/dev_wipe": {
+    action: "dev_wipe_memory",
+    requires: ["voucher_code", "pharmacy_code"],
+    missing_error: "missing_required_voucher_code_or_pharmacy_code_parameters",
+  },
+};
+
+/**
+ * Normalises the request body's parameter names.
+ *
+ * BeWell's booking portal speaks `redemption_code` / `odsCode`, while the existing
+ * pharmacy integrations speak `voucher_code` / `pharmacy_code`. Both vocabularies
+ * are accepted so neither side has to change, and everything downstream of here
+ * sees one consistent shape.
+ */
+function read_request_params(client_payload) {
+  return {
+    voucher_code:
+      client_payload.voucher_code ?? client_payload.redemption_code ?? client_payload.code ?? null,
+    pharmacy_code:
+      client_payload.pharmacy_code ?? client_payload.odsCode ?? client_payload.ods_code ?? null,
+    reservation_id:
+      client_payload.reservationId ?? client_payload.reservation_id ?? null,
+    service: client_payload.service ?? null,
+    appointment_date:
+      client_payload.appointmentDate ?? client_payload.appointment_date ?? null,
+    appointment_uuid:
+      client_payload.appointmentUuid ?? client_payload.appointment_uuid ?? null,
+  };
+}
+
 export default {
   async fetch(request, env) {
     try {
@@ -317,31 +383,26 @@ export default {
         return new Response(JSON.stringify({ error: "unauthorized_api_access_credential_token" }), { status: 401 });
       }
 
+      const url_endpoint_path = new URL(request.url).pathname;
+      const matched_route = ROUTE_TABLE[url_endpoint_path];
+      if (!matched_route) {
+        return new Response(JSON.stringify({ error: "requested_api_endpoint_resource_not_found" }), { status: 404 });
+      }
+
       const client_payload = await request.json().catch(() => ({}));
-      const raw_voucher_string = client_payload.voucher_code;
-      const raw_pharmacy_string = client_payload.pharmacy_code;
-      if (!raw_voucher_string || !raw_pharmacy_string) {
-        return new Response(JSON.stringify({ error: "missing_required_voucher_code_or_pharmacy_code_parameters" }), { status: 422 });
+      const request_params = read_request_params(client_payload);
+
+      const missing_parameters = matched_route.requires.filter((name) => !request_params[name]);
+      if (missing_parameters.length > 0) {
+        return new Response(JSON.stringify({ error: matched_route.missing_error }), { status: 422 });
       }
 
       // Normalise both identifiers at the edge (see SECTION 0). The voucher code
       // also becomes the Durable Object shard key below, so it must be stable.
-      const sanitized_voucher_code = sanitize_voucher_code(raw_voucher_string);
-      const sanitized_pharmacy_code = sanitize_pharmacy_code(raw_pharmacy_string);
-
-      const url_endpoint_path = new URL(request.url).pathname;
-
-      let directed_internal_action = "";
-      if (url_endpoint_path === "/voucher_exists") directed_internal_action = "check_existence_only";
-      else if (url_endpoint_path === "/voucher_activated") directed_internal_action = "check_activation_only";
-      else if (url_endpoint_path === "/expiry_check") directed_internal_action = "check_expiry_only";
-      else if (url_endpoint_path === "/is_redeemed") directed_internal_action = "check_redemption_only";
-      else if (url_endpoint_path === "/redeem") directed_internal_action = "execute_master_redemption";
-      else if (url_endpoint_path === "/dev_wipe") directed_internal_action = "dev_wipe_memory";
-
-      if (directed_internal_action === "") {
-        return new Response(JSON.stringify({ error: "requested_api_endpoint_resource_not_found" }), { status: 404 });
-      }
+      const sanitized_voucher_code = sanitize_voucher_code(request_params.voucher_code);
+      const sanitized_pharmacy_code = request_params.pharmacy_code
+        ? sanitize_pharmacy_code(request_params.pharmacy_code)
+        : null;
 
       // Derive the globally-unique shard for this voucher code and hand off.
       const sharded_durable_id = env.VOUCHER_DO.idFromName(sanitized_voucher_code);
@@ -350,7 +411,11 @@ export default {
       const forward_durable_payload = {
         voucher_code: sanitized_voucher_code,
         pharmacy_code: sanitized_pharmacy_code,
-        requested_action: directed_internal_action,
+        requested_action: matched_route.action,
+        reservation_id: request_params.reservation_id,
+        service: request_params.service,
+        appointment_date: request_params.appointment_date,
+        appointment_uuid: request_params.appointment_uuid,
       };
 
       return await target_durable_instance_stub.fetch(new Request(request.url, {

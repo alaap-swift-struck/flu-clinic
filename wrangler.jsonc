@@ -25,7 +25,13 @@
   // — a mismatch fails the deploy safely (nothing changes) but must be reconciled.
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["VoucherDO"] }
-  ]
+  ],
+
+  // How long after the appointment we keep holding a reservation before the
+  // Durable Object's alarm auto-releases it (no-show / silent cancellation).
+  "vars": {
+    "AUTO_RELEASE_BUFFER_MINUTES": "120"
+  }
 
   // Secrets (NOT stored here) already set on the deployed worker:
   //   GLIDE_APP_ID, GLIDE_TEAM_KEY, GLIDE_TABLE_ID

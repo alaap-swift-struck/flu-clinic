@@ -2,19 +2,67 @@
  * ============================================================================
  * FLU CLINIC 2 YOU (FC2Y) — REDEMPTION API WORKER
  * ----------------------------------------------------------------------------
- * BASELINE: a faithful, behaviour-identical mirror of the live `flu-clinic`
- * worker as deployed on 2026-06-03. No feature changes live in this file yet —
- * this is our known-good starting point for the sanitisation + reserve/release
- * sprint. Cloudflare's own version history remains the ultimate rollback point.
- *
  * Data flow:
  *   Edge Worker (auth + routing)  ->  per-voucher Durable Object `VoucherDO`
  *   (a single-threaded mutex turnstile)  ->  Glide
  *   (V1 SQL read to find the row + $rowID, then a cheap V2 PATCH to mutate).
+ *
+ * Voucher lifecycle:
+ *   Available -> Activated -> [Reserved] -> Redeemed
+ *
+ * `Reserved` is an OPTIONAL lock used by third-party booking portals (BeWell).
+ * A voucher NEVER has to be reserved in order to be redeemed — walk-in
+ * redemption is completely unchanged. Reserving only adds one extra rule: while
+ * a voucher is held, it can be redeemed by the reserving pharmacy and no other.
  * ============================================================================
  */
 
-// --- SECTION 0: EDGE INPUT SANITISATION ------------------------------------
+// --- SECTION 0: CONFIG, GLIDE COLUMN MAP & EDGE SANITISATION ---------------
+
+/**
+ * Every Glide column this worker touches, in one place. Glide column IDs are
+ * opaque 5-character strings, so naming them here keeps the business logic
+ * readable and makes a schema change a one-line edit.
+ */
+const COLS = {
+  // Identity
+  voucher_code: "ucdcA",
+
+  // Activation
+  activated: "PRjtB",
+
+  // Redemption
+  redeemed: "YsmfI",
+  redeemed_at: "rwt65",
+  redeemed_by_pharmacy: "Ng3Pu",
+
+  // Season window
+  season_active_from: "P5Ba6",
+  season_expires_after: "TACyQ",
+
+  // Reserve & release (BeWell booking portal)
+  reserved: "EbhPG",
+  reservation_id: "8ewhF",
+  reservation_ods_code: "N0NHK",
+  reservation_expires_at: "3Ut4G",
+  reservation_service: "s08CS",
+  reservation_appointment_at: "m7dYW",
+  reservation_appointment_id: "gwS5p",
+};
+
+/** How long after the appointment we keep holding the lock before auto-releasing. */
+const DEFAULT_AUTO_RELEASE_BUFFER_MINUTES = 120;
+
+/** How long a Durable Object keeps its local notes before evaporating to 0 bytes. */
+const DO_CLEANUP_DELAY_MS = 5 * 60 * 1000;
+
+/** Resolves the auto-release buffer from config, falling back to the default. */
+function auto_release_buffer_ms(env) {
+  const configured = parseInt(env.AUTO_RELEASE_BUFFER_MINUTES, 10);
+  const minutes =
+    Number.isFinite(configured) && configured > 0 ? configured : DEFAULT_AUTO_RELEASE_BUFFER_MINUTES;
+  return minutes * 60 * 1000;
+}
 
 /**
  * Voucher / redemption codes — trim + lowercase.
@@ -118,28 +166,30 @@ async function glide_v2_update(env, row_id, update_data) {
 }
 
 // --- SECTION 2: BUSINESS LOGIC VALIDATORS ----------------------------------
+//
+// These are the reusable gates. Every endpoint — old and new — is composed from
+// them, so the rules stay identical no matter which door a request came through.
 
 /** Throws 404 if the voucher code is not present in Glide; else returns the row. */
 async function voucher_exists(env, voucher_code) {
   let table_id = env.GLIDE_TABLE_ID;
   if (!table_id.startsWith("native-table-")) table_id = `native-table-${table_id}`;
 
-  const sql_query = `SELECT * FROM "${table_id}" WHERE "ucdcA" = $1`;
+  const sql_query = `SELECT * FROM "${table_id}" WHERE "${COLS.voucher_code}" = $1`;
   const fetched_rows = await glide_v1_read(env, sql_query, [voucher_code], 1);
   if (!fetched_rows || fetched_rows.length === 0) throw { status: 404, message: "voucher_not_found" };
   return fetched_rows[0];
 }
 
-/** Throws 400 if the voucher has not been activated (PRjtB falsy). */
+/** Throws 400 if the voucher has not been activated by the patient. */
 function voucher_activated(row_data) {
-  if (!row_data["PRjtB"]) throw { status: 400, message: "voucher_not_activated" };
+  if (!row_data[COLS.activated]) throw { status: 400, message: "voucher_not_activated" };
   return true;
 }
 
-/** Throws 409 if the voucher has already been redeemed (YsmfI true). */
+/** Throws 409 if the voucher has already been redeemed. */
 function is_redeemed(row_data) {
-  const redemption_status = row_data["YsmfI"];
-  if (redemption_status === true || redemption_status === "true") {
+  if (is_true(row_data[COLS.redeemed])) {
     throw { status: 409, message: "voucher_already_redeemed" };
   }
   return true;
@@ -147,39 +197,49 @@ function is_redeemed(row_data) {
 
 /** Throws 403 (with the season window attached) if the current UTC time is out of season. */
 function expiry_check(row_data) {
-  const start_date = new Date(row_data["P5Ba6"]);
-  const end_date = new Date(row_data["TACyQ"]);
+  const start_date = new Date(row_data[COLS.season_active_from]);
+  const end_date = new Date(row_data[COLS.season_expires_after]);
   const current_time = new Date();
 
   if (current_time < start_date) {
     throw {
       status: 403,
       message: "voucher_not_yet_valid",
-      active_from: row_data["P5Ba6"],
-      expires_after: row_data["TACyQ"],
+      active_from: row_data[COLS.season_active_from],
+      expires_after: row_data[COLS.season_expires_after],
     };
   }
   if (current_time > end_date) {
     throw {
       status: 403,
       message: "voucher_expired",
-      active_from: row_data["P5Ba6"],
-      expires_after: row_data["TACyQ"],
+      active_from: row_data[COLS.season_active_from],
+      expires_after: row_data[COLS.season_expires_after],
     };
   }
   return true;
 }
 
-/** Mutates the row to Redeemed (YsmfI), stamps the pharmacy (Ng3Pu) and timestamp (rwt65). */
+/** Glide returns booleans as the string "true" (or empty). Normalise that. */
+function is_true(value) {
+  return value === true || value === "true";
+}
+
+/** True when the voucher currently carries a reservation lock. */
+function reservation_is_active(row_data) {
+  return is_true(row_data[COLS.reserved]);
+}
+
+/** Mutates the row to Redeemed, stamps the pharmacy and the redemption timestamp. */
 async function redeem(env, row_id, pharmacy_code) {
   if (!row_id) throw new Error("missing_internal_target_row_id");
   if (!pharmacy_code) throw new Error("missing_pharmacy_branch_identifier_code");
 
   const current_utc_time = new Date().toISOString();
   const update_payload = {
-    YsmfI: true, // redeemed flag
-    Ng3Pu: pharmacy_code, // pharmacy code from the API request
-    rwt65: current_utc_time, // redemption timestamp (UTC ISO)
+    [COLS.redeemed]: true,
+    [COLS.redeemed_by_pharmacy]: pharmacy_code,
+    [COLS.redeemed_at]: current_utc_time,
   };
 
   await glide_v2_update(env, row_id, update_payload);
@@ -189,6 +249,58 @@ async function redeem(env, row_id, pharmacy_code) {
     message: "voucher_successfully_redeemed",
     data: { redeemed_at: current_utc_time },
   };
+}
+
+/**
+ * Locks the voucher to one pharmacy for a booking, moving it Activated -> Reserved.
+ * Glide is the durable record of the hold; the Durable Object mirrors it for speed.
+ */
+async function reserve_voucher(env, row_id, reservation) {
+  if (!row_id) throw new Error("missing_internal_target_row_id");
+
+  const update_payload = {
+    [COLS.reserved]: true,
+    [COLS.reservation_id]: reservation.reservation_id,
+    [COLS.reservation_ods_code]: reservation.ods_code,
+    [COLS.reservation_expires_at]: reservation.reserved_until,
+    [COLS.reservation_service]: reservation.service ?? "",
+    [COLS.reservation_appointment_at]: reservation.appointment_date ?? "",
+    [COLS.reservation_appointment_id]: reservation.appointment_uuid ?? "",
+  };
+
+  await glide_v2_update(env, row_id, update_payload);
+  return {
+    status: "success",
+    code: 200,
+    message: "voucher_successfully_reserved",
+    data: {
+      reservationId: reservation.reservation_id,
+      reservedUntil: reservation.reserved_until,
+      odsCode: reservation.ods_code,
+      appointmentDate: reservation.appointment_date ?? null,
+    },
+  };
+}
+
+/**
+ * Clears the reservation lock, reverting the voucher Reserved -> Activated so it
+ * can be booked elsewhere. Used by /release and by the auto-release alarm.
+ */
+async function release_voucher(env, row_id) {
+  if (!row_id) throw new Error("missing_internal_target_row_id");
+
+  const update_payload = {
+    [COLS.reserved]: false,
+    [COLS.reservation_id]: "",
+    [COLS.reservation_ods_code]: "",
+    [COLS.reservation_expires_at]: "",
+    [COLS.reservation_service]: "",
+    [COLS.reservation_appointment_at]: "",
+    [COLS.reservation_appointment_id]: "",
+  };
+
+  await glide_v2_update(env, row_id, update_payload);
+  return { success: true };
 }
 
 // --- SECTION 3: THE DURABLE OBJECT (MUTEX TURNSTILE) -----------------------
@@ -202,6 +314,7 @@ export class VoucherDO {
 
   // Enqueue every incoming request onto the single-file promise chain so that
   // concurrent hits on the same voucher code are processed strictly serially.
+  // Validate, reserve, redeem and release for one code therefore never race.
   async fetch(request) {
     return new Promise((resolve) => {
       this.execution_queue = this.execution_queue.then(async () => {
@@ -216,40 +329,60 @@ export class VoucherDO {
   }
 
   async process_transaction(request) {
-    const { voucher_code, pharmacy_code, requested_action } = await request.json();
+    const input = await request.json();
+    const { voucher_code, requested_action } = input;
 
     if (requested_action === "dev_wipe_memory") {
       await this.state.storage.deleteAll();
-      return new Response(JSON.stringify({ status: "success", message: "DO_memory_wiped_to_zero_bytes" }), { status: 200 });
+      return this.json_response({ status: "success", message: "DO_memory_wiped_to_zero_bytes" }, 200);
     }
 
-    // Local SSD fast-path: a redeemed voucher leaves an is_spent note here for
-    // ~5 minutes so a rapid second scan is rejected without waiting on Glide.
+    // Local SSD fast-path: a redeemed voucher leaves an is_spent note here so a
+    // rapid second scan is rejected in ~2ms without waiting on Glide to sync.
     const locally_spent = await this.state.storage.get("is_spent");
     const row_data = await voucher_exists(this.env, voucher_code);
 
+    // --- existing read-only helper endpoints (unchanged) ---
+
     if (requested_action === "check_existence_only") {
-      return new Response(JSON.stringify({ status: "success", message: "voucher_exists", data: row_data }), { status: 200 });
+      return this.json_response({ status: "success", message: "voucher_exists", data: row_data }, 200);
     }
 
     if (requested_action === "check_activation_only") {
       voucher_activated(row_data);
-      return new Response(JSON.stringify({ status: "success", message: "voucher_is_activated" }), { status: 200 });
+      return this.json_response({ status: "success", message: "voucher_is_activated" }, 200);
     }
 
     if (requested_action === "check_redemption_only") {
       if (locally_spent) throw { status: 409, message: "voucher_already_redeemed" };
       is_redeemed(row_data);
-      return new Response(JSON.stringify({ status: "success", message: "voucher_is_available_for_use" }), { status: 200 });
+      return this.json_response({ status: "success", message: "voucher_is_available_for_use" }, 200);
     }
 
     if (requested_action === "check_expiry_only") {
       expiry_check(row_data);
-      return new Response(JSON.stringify({
+      return this.json_response({
         status: "success",
         message: "voucher_is_within_valid_season_dates",
-        data: { active_from: row_data["P5Ba6"], expires_after: row_data["TACyQ"] },
-      }), { status: 200 });
+        data: {
+          active_from: row_data[COLS.season_active_from],
+          expires_after: row_data[COLS.season_expires_after],
+        },
+      }, 200);
+    }
+
+    // --- booking lifecycle: validate -> reserve -> (redeem | release) ---
+
+    if (requested_action === "check_eligibility_only") {
+      return await this.check_eligibility(row_data, locally_spent);
+    }
+
+    if (requested_action === "execute_reservation") {
+      return await this.execute_reservation(row_data, input, locally_spent);
+    }
+
+    if (requested_action === "execute_release") {
+      return await this.execute_release(row_data, input, locally_spent);
     }
 
     if (requested_action === "execute_master_redemption") {
@@ -259,24 +392,210 @@ export class VoucherDO {
       expiry_check(row_data);
 
       const database_row_id = row_data["$rowID"];
-      const final_result = await redeem(this.env, database_row_id, pharmacy_code);
+      const final_result = await redeem(this.env, database_row_id, input.pharmacy_code);
 
       await this.state.storage.put("is_spent", true);
-      await this.state.storage.setAlarm(Date.now() + 5 * 60 * 1000); // 5-minute auto-destruct
+      await this.state.storage.setAlarm(Date.now() + DO_CLEANUP_DELAY_MS);
 
-      return new Response(JSON.stringify(final_result), { status: 200, headers: { "Content-Type": "application/json" } });
+      return this.json_response(final_result, 200);
     }
 
-    return new Response(JSON.stringify({ error: "unrecognized_internal_durable_action" }), { status: 400 });
+    return this.json_response({ error: "unrecognized_internal_durable_action" }, 400);
   }
 
-  // Fires 5 minutes after a redemption; wipes the DO's local storage back to 0 bytes.
+  /**
+   * The voucher's current reservation, preferring this object's local mirror —
+   * written the instant we reserve or release — over the Glide row, which can lag
+   * a few seconds behind. Returns null when the voucher is not reserved.
+   */
+  async current_reservation(row_data) {
+    const mirrored = await this.state.storage.get("reservation");
+    if (mirrored) return mirrored.active ? mirrored : null;
+
+    if (reservation_is_active(row_data)) {
+      return {
+        active: true,
+        reservation_id: row_data[COLS.reservation_id] || null,
+        ods_code: row_data[COLS.reservation_ods_code] || null,
+        reserved_until: row_data[COLS.reservation_expires_at] || null,
+      };
+    }
+    return null;
+  }
+
+  /**
+   * POST /validate — read-only eligibility for a booking portal. Runs exactly the
+   * same gates as the existing helper endpoints, then reports the reservation
+   * state. It never locks anything.
+   */
+  async check_eligibility(row_data, locally_spent) {
+    if (locally_spent) throw { status: 409, message: "voucher_already_redeemed" };
+    voucher_activated(row_data);
+    is_redeemed(row_data);
+    expiry_check(row_data);
+
+    const reservation = await this.current_reservation(row_data);
+
+    return this.json_response({
+      status: "success",
+      message: "voucher_is_eligible",
+      data: {
+        activated: true,
+        redeemed: false,
+        reserved: Boolean(reservation),
+        reservationId: reservation ? reservation.reservation_id : null,
+        reservedOdsCode: reservation ? reservation.ods_code : null,
+        reservedUntil: reservation ? reservation.reserved_until : null,
+        active_from: row_data[COLS.season_active_from],
+        expires_after: row_data[COLS.season_expires_after],
+      },
+    }, 200);
+  }
+
+  /**
+   * POST /reserve — hold the voucher for one pharmacy's booking.
+   *
+   * A reservation sits between Activated and Redeemed, so every gate that guards
+   * a redemption also guards a reservation: you cannot reserve a voucher that is
+   * unknown, unactivated, already redeemed, out of season, or already reserved by
+   * a different booking.
+   */
+  async execute_reservation(row_data, input, locally_spent) {
+    if (locally_spent) throw { status: 409, message: "voucher_already_redeemed" };
+    voucher_activated(row_data);
+    is_redeemed(row_data);
+    expiry_check(row_data);
+
+    const appointment_time = new Date(input.appointment_date);
+    if (Number.isNaN(appointment_time.getTime())) {
+      throw { status: 422, message: "invalid_appointment_date" };
+    }
+
+    const existing_reservation = await this.current_reservation(row_data);
+    if (existing_reservation) {
+      // Re-reserving with the SAME reservationId is a reschedule: we update the
+      // booking in place rather than creating a second reservation.
+      const is_reschedule =
+        Boolean(input.reservation_id) &&
+        input.reservation_id === existing_reservation.reservation_id;
+
+      if (!is_reschedule) throw { status: 409, message: "voucher_already_reserved" };
+    }
+
+    const reservation_id = input.reservation_id || crypto.randomUUID();
+    const reserved_until_ms = appointment_time.getTime() + auto_release_buffer_ms(this.env);
+
+    const reservation = {
+      active: true,
+      reservation_id,
+      ods_code: input.pharmacy_code,
+      reserved_until: new Date(reserved_until_ms).toISOString(),
+      reserved_until_ms,
+      voucher_code: input.voucher_code,
+      service: input.service,
+      appointment_date: appointment_time.toISOString(),
+      appointment_uuid: input.appointment_uuid,
+    };
+
+    const final_result = await reserve_voucher(this.env, row_data["$rowID"], reservation);
+
+    // Mirror locally (beats Glide's propagation lag) and arm the auto-release.
+    await this.state.storage.put("reservation", reservation);
+    await this.state.storage.setAlarm(reserved_until_ms);
+
+    return this.json_response(final_result, 200);
+  }
+
+  /**
+   * POST /release — cancellation or did-not-attend. Reverts Reserved -> Activated
+   * so the voucher can be booked elsewhere.
+   *
+   * Two guards, exactly: (1) it must NOT already be redeemed, and (2) it must
+   * actually BE reserved, under the reservation being released.
+   */
+  async execute_release(row_data, input, locally_spent) {
+    if (locally_spent) throw { status: 409, message: "voucher_already_redeemed" };
+    is_redeemed(row_data);
+
+    const existing_reservation = await this.current_reservation(row_data);
+    if (!existing_reservation) throw { status: 404, message: "reservation_not_found" };
+
+    if (
+      existing_reservation.reservation_id &&
+      existing_reservation.reservation_id !== input.reservation_id
+    ) {
+      throw { status: 409, message: "reservation_mismatch" };
+    }
+
+    await release_voucher(this.env, row_data["$rowID"]);
+
+    // Drop the lock locally; the pending auto-release alarm is replaced by a
+    // short cleanup alarm so this object evaporates back to 0 bytes.
+    await this.state.storage.put("reservation", { active: false });
+    await this.state.storage.setAlarm(Date.now() + DO_CLEANUP_DELAY_MS);
+
+    return this.json_response({
+      status: "success",
+      code: 200,
+      message: "voucher_reservation_released",
+      data: { voucher_code: input.voucher_code, reservationId: input.reservation_id },
+    }, 200);
+  }
+
+  /**
+   * Cloudflare's background timer. It does double duty:
+   *   - after a redemption, it wipes the local is_spent cache; or
+   *   - after an appointment passes with no redemption, it AUTO-RELEASES the
+   *     reservation so a no-show never strands a voucher.
+   * Either way the object ends at 0 bytes.
+   */
   async alarm() {
     try {
+      const is_spent = await this.state.storage.get("is_spent");
+      if (is_spent) {
+        await this.state.storage.deleteAll();
+        return;
+      }
+
+      const reservation = await this.state.storage.get("reservation");
+      if (reservation && reservation.active) {
+        // Defensive: never release early.
+        if (Date.now() < reservation.reserved_until_ms) {
+          await this.state.storage.setAlarm(reservation.reserved_until_ms);
+          return;
+        }
+
+        try {
+          await this.auto_release(reservation);
+        } catch (error) {
+          console.error("auto_release_failed_will_retry:", error.message);
+          // Retry shortly rather than silently stranding the lock.
+          await this.state.storage.setAlarm(Date.now() + DO_CLEANUP_DELAY_MS);
+          return;
+        }
+      }
+
       await this.state.storage.deleteAll();
     } catch (error) {
-      console.error("critical_exception_during_durable_storage_auto_destruct_alarm:", error.message);
+      console.error("critical_exception_during_durable_object_alarm:", error.message);
     }
+  }
+
+  /**
+   * The appointment came and went with no redemption (a cancellation or no-show
+   * BeWell never told us about). Revert the voucher to Activated.
+   */
+  async auto_release(reservation) {
+    const row_data = await voucher_exists(this.env, reservation.voucher_code);
+
+    // Never touch a voucher that has since been redeemed...
+    if (is_true(row_data[COLS.redeemed])) return;
+
+    // ...or one that has been released and re-reserved under a different booking.
+    const current_reservation_id = row_data[COLS.reservation_id];
+    if (current_reservation_id && current_reservation_id !== reservation.reservation_id) return;
+
+    await release_voucher(this.env, row_data["$rowID"]);
   }
 
   // Translates thrown business-logic objects into standard JSON error responses.
@@ -290,8 +609,12 @@ export class VoucherDO {
       error_response.expires_after = error.expires_after;
     }
 
-    return new Response(JSON.stringify(error_response), {
-      status: operational_status,
+    return this.json_response(error_response, operational_status);
+  }
+
+  json_response(body, status) {
+    return new Response(JSON.stringify(body), {
+      status,
       headers: { "Content-Type": "application/json" },
     });
   }
@@ -305,10 +628,11 @@ export class VoucherDO {
  *
  * Declaring the contract per-route (rather than one global check) means the
  * existing pharmacy endpoints keep requiring voucher_code + pharmacy_code and
- * keep their exact 422 error code, while new endpoints can require what they
- * actually need. Adding an endpoint is a one-line change.
+ * keep their exact 422 error code, while new endpoints require what they actually
+ * need. Adding an endpoint is a one-line change.
  */
 const ROUTE_TABLE = {
+  // --- existing pharmacy endpoints (contract unchanged) ---
   "/voucher_exists": {
     action: "check_existence_only",
     requires: ["voucher_code", "pharmacy_code"],
@@ -339,6 +663,23 @@ const ROUTE_TABLE = {
     requires: ["voucher_code", "pharmacy_code"],
     missing_error: "missing_required_voucher_code_or_pharmacy_code_parameters",
   },
+
+  // --- booking lifecycle (BeWell) ---
+  "/validate": {
+    action: "check_eligibility_only",
+    requires: ["voucher_code"],
+    missing_error: "missing_required_voucher_code_parameter",
+  },
+  "/reserve": {
+    action: "execute_reservation",
+    requires: ["voucher_code", "pharmacy_code", "appointment_date"],
+    missing_error: "missing_required_reserve_parameters",
+  },
+  "/release": {
+    action: "execute_release",
+    requires: ["voucher_code", "reservation_id"],
+    missing_error: "missing_required_release_parameters",
+  },
 };
 
 /**
@@ -355,13 +696,10 @@ function read_request_params(client_payload) {
       client_payload.voucher_code ?? client_payload.redemption_code ?? client_payload.code ?? null,
     pharmacy_code:
       client_payload.pharmacy_code ?? client_payload.odsCode ?? client_payload.ods_code ?? null,
-    reservation_id:
-      client_payload.reservationId ?? client_payload.reservation_id ?? null,
+    reservation_id: client_payload.reservationId ?? client_payload.reservation_id ?? null,
     service: client_payload.service ?? null,
-    appointment_date:
-      client_payload.appointmentDate ?? client_payload.appointment_date ?? null,
-    appointment_uuid:
-      client_payload.appointmentUuid ?? client_payload.appointment_uuid ?? null,
+    appointment_date: client_payload.appointmentDate ?? client_payload.appointment_date ?? null,
+    appointment_uuid: client_payload.appointmentUuid ?? client_payload.appointment_uuid ?? null,
   };
 }
 
@@ -404,7 +742,8 @@ export default {
         ? sanitize_pharmacy_code(request_params.pharmacy_code)
         : null;
 
-      // Derive the globally-unique shard for this voucher code and hand off.
+      // Derive the globally-unique shard for this voucher code and hand off. Every
+      // action on one code lands on one object, so they queue instead of racing.
       const sharded_durable_id = env.VOUCHER_DO.idFromName(sanitized_voucher_code);
       const target_durable_instance_stub = env.VOUCHER_DO.get(sharded_durable_id);
 

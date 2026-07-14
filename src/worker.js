@@ -165,6 +165,53 @@ async function glide_v2_update(env, row_id, update_data) {
   }
 }
 
+/**
+ * Glide mutation via the function endpoint (`set-columns-in-row`).
+ *
+ * We use the cheap V2 PATCH for everything that SETS a value. But V2 silently
+ * ignores empty strings and nulls, so it physically cannot CLEAR a cell — a
+ * release sent through it would flip the Reserved flag and strand the reservation
+ * id, ODS, deadline and appointment on the row forever. This endpoint — the one
+ * Glide's own client uses — does honour "" as "empty this cell".
+ *
+ * It is the pricier of the two APIs, so it is reserved strictly for clearing,
+ * which only happens on a release or an auto-release.
+ */
+async function glide_v1_mutate(env, row_id, column_values) {
+  const app_id = env.GLIDE_APP_ID;
+  const api_key = env.GLIDE_TEAM_KEY;
+  let table_id = env.GLIDE_TABLE_ID;
+  if (!table_id.startsWith("native-table-")) table_id = `native-table-${table_id}`;
+
+  try {
+    if (!row_id) throw new Error("a_valid_row_id_must_be_provided_for_mutations");
+
+    const payload = {
+      appID: app_id,
+      mutations: [
+        {
+          kind: "set-columns-in-row",
+          tableName: table_id,
+          rowID: row_id,
+          columnValues: column_values,
+        },
+      ],
+    };
+
+    const response = await fetch("https://api.glideapp.io/api/function/mutateTables", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${api_key}` },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) throw new Error(`glide_v1_mutate_failed_with_status: ${response.status}`);
+    return { success: true, status: response.status };
+  } catch (error) {
+    console.error("error_in_glide_v1_mutate:", error.message);
+    throw error;
+  }
+}
+
 // --- SECTION 2: BUSINESS LOGIC VALIDATORS ----------------------------------
 //
 // These are the reusable gates. Every endpoint — old and new — is composed from
@@ -277,10 +324,17 @@ async function reserve_voucher(env, row_id, reservation) {
     [COLS.reservation_id]: reservation.reservation_id,
     [COLS.reservation_ods_code]: reservation.ods_code,
     [COLS.reservation_expires_at]: reservation.reserved_until,
-    [COLS.reservation_service]: reservation.service ?? "",
-    [COLS.reservation_appointment_at]: reservation.appointment_date ?? "",
-    [COLS.reservation_appointment_id]: reservation.appointment_uuid ?? "",
+    [COLS.reservation_appointment_at]: reservation.appointment_date,
   };
+
+  // Optional detail is only written when supplied. On a reschedule BeWell may send
+  // just the new date, and omitting a field must leave it alone — not erase it.
+  if (reservation.service != null) {
+    update_payload[COLS.reservation_service] = reservation.service;
+  }
+  if (reservation.appointment_uuid != null) {
+    update_payload[COLS.reservation_appointment_id] = reservation.appointment_uuid;
+  }
 
   await glide_v2_update(env, row_id, update_payload);
   return {
@@ -299,11 +353,14 @@ async function reserve_voucher(env, row_id, reservation) {
 /**
  * Clears the reservation lock, reverting the voucher Reserved -> Activated so it
  * can be booked elsewhere. Used by /release and by the auto-release alarm.
+ *
+ * Goes through glide_v1_mutate, NOT the V2 PATCH: V2 drops empty values, so it can
+ * set a cell but never empty one. Clearing is the whole job here.
  */
 async function release_voucher(env, row_id) {
   if (!row_id) throw new Error("missing_internal_target_row_id");
 
-  const update_payload = {
+  await glide_v1_mutate(env, row_id, {
     [COLS.reserved]: false,
     [COLS.reservation_id]: "",
     [COLS.reservation_ods_code]: "",
@@ -311,9 +368,8 @@ async function release_voucher(env, row_id) {
     [COLS.reservation_service]: "",
     [COLS.reservation_appointment_at]: "",
     [COLS.reservation_appointment_id]: "",
-  };
+  });
 
-  await glide_v2_update(env, row_id, update_payload);
   return { success: true };
 }
 

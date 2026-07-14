@@ -1,0 +1,1755 @@
+{
+  "base": "https://flu-clinic.swift-struck.workers.dev",
+  "ran_at": "2026-07-14T10:56:35.753Z",
+  "passed": 56,
+  "failed": 0,
+  "results": [
+    {
+      "group": "1. Router & security — rejected at the edge, before any database work",
+      "name": "A GET request is refused",
+      "rule": "POST only",
+      "why": "The API mutates state. Allowing GET would let a voucher be spent by a link preview or a crawler.",
+      "request": {
+        "method": "GET",
+        "path": "/redeem",
+        "body": null
+      },
+      "response": {
+        "status": 405,
+        "body": {
+          "error": "method_not_allowed"
+        }
+      },
+      "expected": {
+        "status": 405,
+        "code": "method_not_allowed"
+      },
+      "ok": true
+    },
+    {
+      "group": "1. Router & security — rejected at the edge, before any database work",
+      "name": "No Authorization header",
+      "rule": "Every request must carry a Bearer token",
+      "why": "Without this, anyone who guessed a voucher code could redeem it.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "missing_or_malformed_bearer_auth_header"
+        }
+      },
+      "expected": {
+        "status": 401,
+        "code": "missing_or_malformed_bearer_auth_header"
+      },
+      "ok": true
+    },
+    {
+      "group": "1. Router & security — rejected at the edge, before any database work",
+      "name": "An unknown API key",
+      "rule": "The key must exist in the KV guest list",
+      "why": "Keys are issued per provider group and can be revoked instantly by deleting them from KV.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "unauthorized_api_access_credential_token"
+        }
+      },
+      "expected": {
+        "status": 401,
+        "code": "unauthorized_api_access_credential_token"
+      },
+      "ok": true
+    },
+    {
+      "group": "1. Router & security — rejected at the edge, before any database work",
+      "name": "An unknown endpoint path",
+      "rule": "Only the nine known paths are routed",
+      "why": "A typo in an integrator's URL fails loudly instead of silently doing nothing.",
+      "request": {
+        "method": "POST",
+        "path": "/redeemer",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "requested_api_endpoint_resource_not_found"
+        }
+      },
+      "expected": {
+        "status": 404,
+        "code": "requested_api_endpoint_resource_not_found"
+      },
+      "ok": true
+    },
+    {
+      "group": "1. Router & security — rejected at the edge, before any database work",
+      "name": "/redeem without a pharmacy_code",
+      "rule": "The six original endpoints require voucher_code AND pharmacy_code",
+      "why": "We must always know which branch provided the service. This is the original 422 contract, unchanged.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-001"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "missing_required_voucher_code_or_pharmacy_code_parameters"
+        }
+      },
+      "expected": {
+        "status": 422,
+        "code": "missing_required_voucher_code_or_pharmacy_code_parameters"
+      },
+      "ok": true
+    },
+    {
+      "group": "1. Router & security — rejected at the edge, before any database work",
+      "name": "/validate without a code",
+      "rule": "/validate requires only a voucher code",
+      "why": "A booking portal checking eligibility has no pharmacy to name yet, so the ODS is optional here.",
+      "request": {
+        "method": "POST",
+        "path": "/validate",
+        "body": {}
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "missing_required_voucher_code_parameter"
+        }
+      },
+      "expected": {
+        "status": 422,
+        "code": "missing_required_voucher_code_parameter"
+      },
+      "ok": true
+    },
+    {
+      "group": "1. Router & security — rejected at the edge, before any database work",
+      "name": "/reserve without an appointmentDate",
+      "rule": "/reserve requires code + odsCode + appointmentDate",
+      "why": "The appointment is what the auto-release deadline is computed from, so a reservation cannot exist without one.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-reservable-002",
+          "odsCode": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "missing_required_reserve_parameters"
+        }
+      },
+      "expected": {
+        "status": 422,
+        "code": "missing_required_reserve_parameters"
+      },
+      "ok": true
+    },
+    {
+      "group": "1. Router & security — rejected at the edge, before any database work",
+      "name": "/reserve with an unparseable appointmentDate",
+      "rule": "The appointment date must be a real date",
+      "why": "Garbage in would produce a nonsense reservedUntil and a lock that never expires correctly.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-reservable-002",
+          "odsCode": "TESTODSA",
+          "appointmentDate": "next tuesday-ish"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "invalid_appointment_date"
+        }
+      },
+      "expected": {
+        "status": 422,
+        "code": "invalid_appointment_date"
+      },
+      "ok": true
+    },
+    {
+      "group": "1. Router & security — rejected at the edge, before any database work",
+      "name": "/release without a reservationId",
+      "rule": "/release requires code + reservationId",
+      "why": "The reservationId is what proves the caller owns the booking they are cancelling.",
+      "request": {
+        "method": "POST",
+        "path": "/release",
+        "body": {
+          "code": "fc-e2e-reservable-002"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "error": "missing_required_release_parameters"
+        }
+      },
+      "expected": {
+        "status": 422,
+        "code": "missing_required_release_parameters"
+      },
+      "ok": true
+    },
+    {
+      "group": "2. Sanitisation — pharmacists type and paste, so input is messy",
+      "name": "UPPERCASE code with leading/trailing spaces still resolves",
+      "rule": "Codes are trimmed and lowercased before the Glide lookup",
+      "why": "Glide can only match exactly. Both sides are normalised, so casing and whitespace can never cause a false 'not found'.",
+      "request": {
+        "method": "POST",
+        "path": "/voucher_exists",
+        "body": {
+          "voucher_code": "   FC-E2E-FRESH-002  ",
+          "pharmacy_code": " testodsa "
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "message": "voucher_exists",
+          "data": {
+            "$rowIndex": "Y30c",
+            "$rowID": "xoJXcKMhQpiIcI4q.0Li-w",
+            "nU1fe": "",
+            "ucdcA": "fc-e2e-fresh-002",
+            "jUvWW": "",
+            "FGPcQ": "",
+            "c2DVD": "",
+            "rwt65": "",
+            "pSQBv": "",
+            "fIWxQ": "",
+            "ICKSG": "",
+            "lDvvS": "",
+            "YsmfI": "",
+            "PRjtB": true,
+            "VR5ls": "",
+            "Gmh8H": "",
+            "Ng3Pu": "",
+            "QHYSb": "",
+            "K83Ne": "",
+            "kQDFK": "",
+            "P5Ba6": "2025-06-01T06:30:00.000Z",
+            "TACyQ": "2026-12-01T06:30:00.000Z",
+            "FQmBD": "",
+            "8ewhF": "",
+            "N0NHK": "",
+            "3Ut4G": "",
+            "s08CS": "",
+            "m7dYW": "",
+            "gwS5p": "",
+            "EbhPG": ""
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_exists"
+      },
+      "ok": true
+    },
+    {
+      "group": "2. Sanitisation — pharmacists type and paste, so input is messy",
+      "name": "BeWell's parameter names are accepted as aliases",
+      "rule": "redemption_code / odsCode are synonyms for voucher_code / pharmacy_code",
+      "why": "BeWell and the pharmacy integrations speak different vocabularies. Neither side has to change.",
+      "request": {
+        "method": "POST",
+        "path": "/validate",
+        "body": {
+          "redemption_code": "FC-E2E-FRESH-002"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "message": "voucher_is_eligible",
+          "data": {
+            "activated": true,
+            "redeemed": false,
+            "reserved": false,
+            "reservationId": null,
+            "reservedOdsCode": null,
+            "reservedUntil": null,
+            "active_from": "2025-06-01T06:30:00.000Z",
+            "expires_after": "2026-12-01T06:30:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_is_eligible"
+      },
+      "ok": true
+    },
+    {
+      "group": "3. Read-only sub-endpoints on a healthy voucher",
+      "name": "/voucher_exists",
+      "rule": "The code must exist in Glide",
+      "why": "The cheapest possible check, and it returns the raw row for custom client-side logic.",
+      "request": {
+        "method": "POST",
+        "path": "/voucher_exists",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "message": "voucher_exists",
+          "data": {
+            "$rowIndex": "Y30b",
+            "$rowID": "gVzHRMn1SYa4Ga.4lqYBzA",
+            "nU1fe": "",
+            "ucdcA": "fc-e2e-fresh-001",
+            "jUvWW": "",
+            "FGPcQ": "",
+            "c2DVD": "",
+            "rwt65": "",
+            "pSQBv": "",
+            "fIWxQ": "",
+            "ICKSG": "",
+            "lDvvS": "",
+            "YsmfI": "",
+            "PRjtB": true,
+            "VR5ls": "",
+            "Gmh8H": "",
+            "Ng3Pu": "",
+            "QHYSb": "",
+            "K83Ne": "",
+            "kQDFK": "",
+            "P5Ba6": "2025-06-01T06:30:00.000Z",
+            "TACyQ": "2026-12-01T06:30:00.000Z",
+            "FQmBD": "",
+            "8ewhF": "",
+            "N0NHK": "",
+            "3Ut4G": "",
+            "s08CS": "",
+            "m7dYW": "",
+            "gwS5p": "",
+            "EbhPG": ""
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_exists"
+      },
+      "ok": true
+    },
+    {
+      "group": "3. Read-only sub-endpoints on a healthy voucher",
+      "name": "/voucher_activated",
+      "rule": "The patient must have claimed the voucher online",
+      "why": "A voucher that was bought but never claimed is not yet anyone's entitlement.",
+      "request": {
+        "method": "POST",
+        "path": "/voucher_activated",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "message": "voucher_is_activated"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_is_activated"
+      },
+      "ok": true
+    },
+    {
+      "group": "3. Read-only sub-endpoints on a healthy voucher",
+      "name": "/is_redeemed",
+      "rule": "The voucher must be unspent",
+      "why": "Checks the local edge cache first, so a rapid re-scan is caught in ~2ms without waiting on Glide.",
+      "request": {
+        "method": "POST",
+        "path": "/is_redeemed",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "message": "voucher_is_available_for_use"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_is_available_for_use"
+      },
+      "ok": true
+    },
+    {
+      "group": "3. Read-only sub-endpoints on a healthy voucher",
+      "name": "/expiry_check",
+      "rule": "Now must fall inside the season window",
+      "why": "Returns the actual season dates so the pharmacy UI can tell the patient when the voucher is valid.",
+      "request": {
+        "method": "POST",
+        "path": "/expiry_check",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "message": "voucher_is_within_valid_season_dates",
+          "data": {
+            "active_from": "2025-06-01T06:30:00.000Z",
+            "expires_after": "2026-12-01T06:30:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_is_within_valid_season_dates"
+      },
+      "ok": true
+    },
+    {
+      "group": "3. Read-only sub-endpoints on a healthy voucher",
+      "name": "/validate — all four checks in one call",
+      "rule": "Eligibility = exists + activated + unspent + in-season, and reports the reservation state",
+      "why": "One round trip for a booking portal instead of four, and it never locks anything.",
+      "request": {
+        "method": "POST",
+        "path": "/validate",
+        "body": {
+          "redemption_code": "fc-e2e-fresh-001"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "message": "voucher_is_eligible",
+          "data": {
+            "activated": true,
+            "redeemed": false,
+            "reserved": false,
+            "reservationId": null,
+            "reservedOdsCode": null,
+            "reservedUntil": null,
+            "active_from": "2025-06-01T06:30:00.000Z",
+            "expires_after": "2026-12-01T06:30:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_is_eligible"
+      },
+      "ok": true
+    },
+    {
+      "group": "4. Existence rule",
+      "name": "A code that does not exist",
+      "rule": "Unknown codes are rejected with 404",
+      "why": "Mistyped or invented codes fail cleanly and the pharmacist is told to re-check the code.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-this-code-is-invented",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_not_found"
+        }
+      },
+      "expected": {
+        "status": 404,
+        "code": "voucher_not_found"
+      },
+      "ok": true
+    },
+    {
+      "group": "5. Activation rule — an unclaimed voucher cannot be used",
+      "name": "unactivated -> /voucher_activated",
+      "rule": "Activation gates redemption AND reservation",
+      "why": "You cannot book or spend a voucher the patient has not claimed. The same gate guards every door.",
+      "request": {
+        "method": "POST",
+        "path": "/voucher_activated",
+        "body": {
+          "voucher_code": "fc-e2e-unactivated-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_not_activated"
+        }
+      },
+      "expected": {
+        "status": 400,
+        "code": "voucher_not_activated"
+      },
+      "ok": true
+    },
+    {
+      "group": "5. Activation rule — an unclaimed voucher cannot be used",
+      "name": "unactivated -> /redeem",
+      "rule": "Activation gates redemption AND reservation",
+      "why": "You cannot book or spend a voucher the patient has not claimed. The same gate guards every door.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-unactivated-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_not_activated"
+        }
+      },
+      "expected": {
+        "status": 400,
+        "code": "voucher_not_activated"
+      },
+      "ok": true
+    },
+    {
+      "group": "5. Activation rule — an unclaimed voucher cannot be used",
+      "name": "unactivated -> /validate",
+      "rule": "Activation gates redemption AND reservation",
+      "why": "You cannot book or spend a voucher the patient has not claimed. The same gate guards every door.",
+      "request": {
+        "method": "POST",
+        "path": "/validate",
+        "body": {
+          "redemption_code": "fc-e2e-unactivated-001"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_not_activated"
+        }
+      },
+      "expected": {
+        "status": 400,
+        "code": "voucher_not_activated"
+      },
+      "ok": true
+    },
+    {
+      "group": "5. Activation rule — an unclaimed voucher cannot be used",
+      "name": "unactivated -> /reserve",
+      "rule": "Activation gates redemption AND reservation",
+      "why": "You cannot book or spend a voucher the patient has not claimed. The same gate guards every door.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-unactivated-001",
+          "odsCode": "TESTODSA",
+          "appointmentDate": "2026-07-21T10:55:38.204Z"
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_not_activated"
+        }
+      },
+      "expected": {
+        "status": 400,
+        "code": "voucher_not_activated"
+      },
+      "ok": true
+    },
+    {
+      "group": "6. Redemption rule — a spent voucher is finished, permanently",
+      "name": "already redeemed -> /is_redeemed",
+      "rule": "Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done",
+      "why": "The vaccine has been given. Nothing may reverse or reuse that, including a release.",
+      "request": {
+        "method": "POST",
+        "path": "/is_redeemed",
+        "body": {
+          "voucher_code": "fc-e2e-redeemed-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_already_redeemed"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "voucher_already_redeemed"
+      },
+      "ok": true
+    },
+    {
+      "group": "6. Redemption rule — a spent voucher is finished, permanently",
+      "name": "already redeemed -> /redeem",
+      "rule": "Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done",
+      "why": "The vaccine has been given. Nothing may reverse or reuse that, including a release.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-redeemed-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_already_redeemed"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "voucher_already_redeemed"
+      },
+      "ok": true
+    },
+    {
+      "group": "6. Redemption rule — a spent voucher is finished, permanently",
+      "name": "already redeemed -> /validate",
+      "rule": "Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done",
+      "why": "The vaccine has been given. Nothing may reverse or reuse that, including a release.",
+      "request": {
+        "method": "POST",
+        "path": "/validate",
+        "body": {
+          "redemption_code": "fc-e2e-redeemed-001"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_already_redeemed"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "voucher_already_redeemed"
+      },
+      "ok": true
+    },
+    {
+      "group": "6. Redemption rule — a spent voucher is finished, permanently",
+      "name": "already redeemed -> /reserve",
+      "rule": "Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done",
+      "why": "The vaccine has been given. Nothing may reverse or reuse that, including a release.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-redeemed-001",
+          "odsCode": "TESTODSA",
+          "appointmentDate": "2026-07-21T10:55:43.020Z"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_already_redeemed"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "voucher_already_redeemed"
+      },
+      "ok": true
+    },
+    {
+      "group": "6. Redemption rule — a spent voucher is finished, permanently",
+      "name": "already redeemed -> /release",
+      "rule": "Redeemed is a terminal state — it cannot be re-spent, re-booked or un-done",
+      "why": "The vaccine has been given. Nothing may reverse or reuse that, including a release.",
+      "request": {
+        "method": "POST",
+        "path": "/release",
+        "body": {
+          "code": "fc-e2e-redeemed-001",
+          "reservationId": "anything"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_already_redeemed"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "voucher_already_redeemed"
+      },
+      "ok": true
+    },
+    {
+      "group": "7. Season rules",
+      "name": "season has closed -> /expiry_check",
+      "rule": "Now must be before the season end date",
+      "why": "The 403 carries the real dates so the patient can be told exactly when the voucher was valid.",
+      "request": {
+        "method": "POST",
+        "path": "/expiry_check",
+        "body": {
+          "voucher_code": "fc-e2e-expired-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_expired",
+          "active_from": "2025-06-01T06:30:00.000Z",
+          "expires_after": "2026-06-01T06:30:00.000Z"
+        }
+      },
+      "expected": {
+        "status": 403,
+        "code": "voucher_expired"
+      },
+      "ok": true
+    },
+    {
+      "group": "7. Season rules",
+      "name": "season has closed -> /redeem",
+      "rule": "An out-of-season voucher cannot be spent",
+      "why": "Vouchers are funded per season; spending one outside its window breaks reconciliation.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-expired-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_expired",
+          "active_from": "2025-06-01T06:30:00.000Z",
+          "expires_after": "2026-06-01T06:30:00.000Z"
+        }
+      },
+      "expected": {
+        "status": 403,
+        "code": "voucher_expired"
+      },
+      "ok": true
+    },
+    {
+      "group": "7. Season rules",
+      "name": "season has closed -> /reserve",
+      "rule": "An out-of-season voucher cannot even be booked",
+      "why": "Blocking at booking time stops a patient turning up to an appointment that could never be honoured.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-expired-001",
+          "odsCode": "TESTODSA",
+          "appointmentDate": "2026-07-21T10:55:49.373Z"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_expired",
+          "active_from": "2025-06-01T06:30:00.000Z",
+          "expires_after": "2026-06-01T06:30:00.000Z"
+        }
+      },
+      "expected": {
+        "status": 403,
+        "code": "voucher_expired"
+      },
+      "ok": true
+    },
+    {
+      "group": "7. Season rules",
+      "name": "season has not opened yet -> /redeem",
+      "rule": "Now must be after the season start date",
+      "why": "The mirror image of expiry — a next-season voucher cannot be spent early.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-future-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_not_yet_valid",
+          "active_from": "2027-01-01T06:30:00.000Z",
+          "expires_after": "2027-12-01T06:30:00.000Z"
+        }
+      },
+      "expected": {
+        "status": 403,
+        "code": "voucher_not_yet_valid"
+      },
+      "ok": true
+    },
+    {
+      "group": "7. Season rules",
+      "name": "season has not opened yet -> /reserve",
+      "rule": "A not-yet-valid voucher cannot be booked",
+      "why": "Same reason as expiry: never let a booking exist that cannot be fulfilled.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-future-001",
+          "odsCode": "TESTODSA",
+          "appointmentDate": "2026-07-21T10:55:50.948Z"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_not_yet_valid",
+          "active_from": "2027-01-01T06:30:00.000Z",
+          "expires_after": "2027-12-01T06:30:00.000Z"
+        }
+      },
+      "expected": {
+        "status": 403,
+        "code": "voucher_not_yet_valid"
+      },
+      "ok": true
+    },
+    {
+      "group": "8. Walk-in redemption — RESERVATION IS NOT REQUIRED",
+      "name": "An unreserved voucher redeems at any pharmacy",
+      "rule": "Reservation is an OPTIONAL lock, never a prerequisite",
+      "why": "The most important guarantee of the whole change: pharmacies that never touch BeWell are completely unaffected.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "  FC-E2E-FRESH-005 ",
+          "pharmacy_code": "TESTODSB"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "code": 200,
+          "message": "voucher_successfully_redeemed",
+          "data": {
+            "redeemed_at": "2026-07-14T10:55:52.454Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_successfully_redeemed"
+      },
+      "ok": true
+    },
+    {
+      "group": "8. Walk-in redemption — RESERVATION IS NOT REQUIRED",
+      "name": "Glide is correctly mutated by a redemption",
+      "rule": "Redeeming writes Redeemed, the pharmacy code and a UTC timestamp",
+      "why": "Proof the write actually lands in Glide — read straight back out of the table.",
+      "request": {
+        "method": "read-back",
+        "path": "/voucher_exists (the Glide row)",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "$rowIndex": "Y30f",
+          "$rowID": "Y9OQcYorT7ui2MV22YIfWQ",
+          "nU1fe": "",
+          "ucdcA": "fc-e2e-fresh-005",
+          "jUvWW": "",
+          "FGPcQ": "",
+          "c2DVD": "",
+          "rwt65": "2026-07-14T10:55:52.454Z",
+          "pSQBv": "",
+          "fIWxQ": "",
+          "ICKSG": "",
+          "lDvvS": "",
+          "YsmfI": true,
+          "PRjtB": true,
+          "VR5ls": "",
+          "Gmh8H": "",
+          "Ng3Pu": "TESTODSB",
+          "QHYSb": "",
+          "K83Ne": "",
+          "kQDFK": "",
+          "P5Ba6": "2025-06-01T06:30:00.000Z",
+          "TACyQ": "2026-12-01T06:30:00.000Z",
+          "FQmBD": "",
+          "8ewhF": "",
+          "N0NHK": "",
+          "3Ut4G": "",
+          "s08CS": "",
+          "m7dYW": "",
+          "gwS5p": "",
+          "EbhPG": false
+        }
+      },
+      "expected": {
+        "glide_columns": {
+          "YsmfI": true,
+          "Ng3Pu": "TESTODSB"
+        }
+      },
+      "ok": true
+    },
+    {
+      "group": "9. Double-spend & concurrency",
+      "name": "First scan wins",
+      "rule": "A valid voucher redeems once",
+      "why": "The happy path.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-006",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "code": 200,
+          "message": "voucher_successfully_redeemed",
+          "data": {
+            "redeemed_at": "2026-07-14T10:55:54.543Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_successfully_redeemed"
+      },
+      "ok": true
+    },
+    {
+      "group": "9. Double-spend & concurrency",
+      "name": "The second scan is blocked",
+      "rule": "A voucher can never be spent twice",
+      "why": "Caught by the edge cache in ~2ms, without even waiting for Glide to finish syncing.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-fresh-006",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_already_redeemed"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "voucher_already_redeemed"
+      },
+      "ok": true
+    },
+    {
+      "group": "9. Double-spend & concurrency",
+      "name": "20 simultaneous scans of ONE code",
+      "rule": "Exactly one redemption succeeds; every other request loses",
+      "why": "The Durable Object forces same-code requests into a single-file queue, so two pharmacies scanning the same code in the same millisecond cannot both win. This is the race condition the whole architecture exists to kill.",
+      "request": {
+        "method": "POST x20 (parallel)",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-concurrency-002",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "successes": 1,
+          "conflicts": 19,
+          "race_conditions": 0
+        }
+      },
+      "expected": {
+        "successes": 1,
+        "conflicts": 19
+      },
+      "ok": true
+    },
+    {
+      "group": "10. Reserve — booking a voucher for one pharmacy",
+      "name": "Reserve a free voucher",
+      "rule": "Activated -> Reserved, locked to the reserving ODS",
+      "why": "Returns a reservationId (BeWell stores it to reschedule or cancel) and a reservedUntil deadline.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-reservable-002",
+          "odsCode": "TESTODSA",
+          "service": "Flu vaccination",
+          "appointmentDate": "2026-09-10T10:00:00.000Z",
+          "appointmentUuid": "e2e-appt-lifecycle"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "code": 200,
+          "message": "voucher_successfully_reserved",
+          "data": {
+            "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+            "reservedUntil": "2026-09-10T12:00:00.000Z",
+            "odsCode": "TESTODSA",
+            "appointmentDate": "2026-09-10T10:00:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_successfully_reserved"
+      },
+      "ok": true
+    },
+    {
+      "group": "10. Reserve — booking a voucher for one pharmacy",
+      "name": "reservedUntil = appointment + the auto-release buffer",
+      "rule": "The hold lasts 120 minutes past the appointment (AUTO_RELEASE_BUFFER_MINUTES)",
+      "why": "After that window the Durable Object's alarm auto-releases the voucher, so a no-show never strands it.",
+      "request": {
+        "method": "—",
+        "path": "arithmetic on the /reserve response",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "appointmentDate": "2026-09-10T10:00:00.000Z",
+          "reservedUntil": "2026-09-10T12:00:00.000Z"
+        }
+      },
+      "expected": {
+        "reservedUntil": "2026-09-10T12:00:00.000Z"
+      },
+      "ok": true
+    },
+    {
+      "group": "10. Reserve — booking a voucher for one pharmacy",
+      "name": "Glide is correctly mutated by a reservation",
+      "rule": "Reserving writes Reserved, the id, the ODS, the deadline, the service and the appointment",
+      "why": "Proof the reservation columns actually land in Glide.",
+      "request": {
+        "method": "read-back",
+        "path": "/voucher_exists (the Glide row)",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "$rowIndex": "Y30w",
+          "$rowID": "k4wV4pKVTAKIEazWbjv09A",
+          "nU1fe": "",
+          "ucdcA": "fc-e2e-reservable-002",
+          "jUvWW": "",
+          "FGPcQ": "",
+          "c2DVD": "",
+          "rwt65": "",
+          "pSQBv": "",
+          "fIWxQ": "",
+          "ICKSG": "",
+          "lDvvS": "",
+          "YsmfI": "",
+          "PRjtB": true,
+          "VR5ls": "",
+          "Gmh8H": "",
+          "Ng3Pu": "",
+          "QHYSb": "",
+          "K83Ne": "",
+          "kQDFK": "",
+          "P5Ba6": "2025-06-01T06:30:00.000Z",
+          "TACyQ": "2026-12-01T06:30:00.000Z",
+          "FQmBD": "",
+          "8ewhF": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+          "N0NHK": "TESTODSA",
+          "3Ut4G": "2026-09-10T12:00:00.000Z",
+          "s08CS": "Flu vaccination",
+          "m7dYW": "2026-09-10T10:00:00.000Z",
+          "gwS5p": "e2e-appt-lifecycle",
+          "EbhPG": true
+        }
+      },
+      "expected": {
+        "glide_columns": {
+          "EbhPG": true,
+          "8ewhF": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+          "N0NHK": "TESTODSA",
+          "s08CS": "Flu vaccination",
+          "gwS5p": "e2e-appt-lifecycle"
+        }
+      },
+      "ok": true
+    },
+    {
+      "group": "10. Reserve — booking a voucher for one pharmacy",
+      "name": "/validate now reports the lock",
+      "rule": "Validate is read-only but reservation-aware",
+      "why": "BeWell can see who holds a voucher without touching it.",
+      "request": {
+        "method": "POST",
+        "path": "/validate",
+        "body": {
+          "redemption_code": "fc-e2e-reservable-002"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "message": "voucher_is_eligible",
+          "data": {
+            "activated": true,
+            "redeemed": false,
+            "reserved": true,
+            "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+            "reservedOdsCode": "TESTODSA",
+            "reservedUntil": "2026-09-10T12:00:00.000Z",
+            "active_from": "2025-06-01T06:30:00.000Z",
+            "expires_after": "2026-12-01T06:30:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_is_eligible"
+      },
+      "ok": true
+    },
+    {
+      "group": "10. Reserve — booking a voucher for one pharmacy",
+      "name": "Re-sending the SAME reservationId reschedules in place",
+      "rule": "A reschedule updates the booking; it never creates a second reservation",
+      "why": "When a patient moves their appointment, BeWell re-calls /reserve with the existing id. The timestamps move, the id does not.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-reservable-002",
+          "odsCode": "TESTODSA",
+          "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+          "appointmentDate": "2026-09-20T14:00:00.000Z"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "code": 200,
+          "message": "voucher_successfully_reserved",
+          "data": {
+            "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+            "reservedUntil": "2026-09-20T16:00:00.000Z",
+            "odsCode": "TESTODSA",
+            "appointmentDate": "2026-09-20T14:00:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_successfully_reserved"
+      },
+      "ok": true
+    },
+    {
+      "group": "10. Reserve — booking a voucher for one pharmacy",
+      "name": "A DIFFERENT booking cannot reserve it",
+      "rule": "One voucher, one live reservation",
+      "why": "One voucher = one patient = one vaccine = one slot. Two pharmacies cannot both hold it.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-reservable-002",
+          "odsCode": "TESTODSB",
+          "appointmentDate": "2026-07-21T10:56:15.200Z"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_already_reserved"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "voucher_already_reserved"
+      },
+      "ok": true
+    },
+    {
+      "group": "10. Reserve — booking a voucher for one pharmacy",
+      "name": "A voucher already reserved in Glide cannot be re-reserved",
+      "rule": "The lock is honoured no matter who created it",
+      "why": "Reservations written directly into Glide are respected exactly like ones made through /reserve.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-reserved-ods-004",
+          "odsCode": "TESTODSB",
+          "appointmentDate": "2026-07-21T10:56:16.089Z"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_already_reserved"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "voucher_already_reserved"
+      },
+      "ok": true
+    },
+    {
+      "group": "11. The ODS lock on /redeem — the heart of the feature",
+      "name": "*** A DIFFERENT pharmacy CANNOT redeem a reserved voucher ***",
+      "rule": "While held, only the reserving ODS may spend it",
+      "why": "The fraud stopper: a voucher booked at branch A cannot be walked into branch B and spent.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-reservable-002",
+          "pharmacy_code": "TESTODSB"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_reserved_for_another_pharmacy"
+        }
+      },
+      "expected": {
+        "status": 403,
+        "code": "voucher_reserved_for_another_pharmacy"
+      },
+      "ok": true
+    },
+    {
+      "group": "11. The ODS lock on /redeem — the heart of the feature",
+      "name": "...and the blocked voucher is still UNSPENT",
+      "rule": "A refused redemption must not mutate anything",
+      "why": "Proof the 403 is a true block, not a partial write.",
+      "request": {
+        "method": "read-back",
+        "path": "/voucher_exists (the Glide row)",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "$rowIndex": "Y30w",
+          "$rowID": "k4wV4pKVTAKIEazWbjv09A",
+          "nU1fe": "",
+          "ucdcA": "fc-e2e-reservable-002",
+          "jUvWW": "",
+          "FGPcQ": "",
+          "c2DVD": "",
+          "rwt65": "",
+          "pSQBv": "",
+          "fIWxQ": "",
+          "ICKSG": "",
+          "lDvvS": "",
+          "YsmfI": "",
+          "PRjtB": true,
+          "VR5ls": "",
+          "Gmh8H": "",
+          "Ng3Pu": "",
+          "QHYSb": "",
+          "K83Ne": "",
+          "kQDFK": "",
+          "P5Ba6": "2025-06-01T06:30:00.000Z",
+          "TACyQ": "2026-12-01T06:30:00.000Z",
+          "FQmBD": "",
+          "8ewhF": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+          "N0NHK": "TESTODSA",
+          "3Ut4G": "2026-09-20T16:00:00.000Z",
+          "s08CS": "Flu vaccination",
+          "m7dYW": "2026-09-20T14:00:00.000Z",
+          "gwS5p": "e2e-appt-lifecycle",
+          "EbhPG": true
+        }
+      },
+      "expected": {
+        "glide_columns": {
+          "YsmfI": "",
+          "EbhPG": true
+        }
+      },
+      "ok": true
+    },
+    {
+      "group": "11. The ODS lock on /redeem — the heart of the feature",
+      "name": "A Glide-made reservation ALSO enforces its ODS",
+      "rule": "The lock works on reservations we did not create",
+      "why": "fc-e2e-reserved-ods-001 was reserved for TESTODSA directly in Glide. TESTODSB is refused.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-reserved-ods-001",
+          "pharmacy_code": "TESTODSB"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_reserved_for_another_pharmacy"
+        }
+      },
+      "expected": {
+        "status": 403,
+        "code": "voucher_reserved_for_another_pharmacy"
+      },
+      "ok": true
+    },
+    {
+      "group": "11. The ODS lock on /redeem — the heart of the feature",
+      "name": "Reserved but with NO ODS on record -> nobody may spend it (fail closed)",
+      "rule": "A lock with no identifiable holder is not spendable by anyone",
+      "why": "Previously this silently disabled the lock and let ANY pharmacy redeem. It now fails closed until released.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-reserved-noods-001",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "voucher_reservation_ods_missing"
+        }
+      },
+      "expected": {
+        "status": 403,
+        "code": "voucher_reservation_ods_missing"
+      },
+      "ok": true
+    },
+    {
+      "group": "11. The ODS lock on /redeem — the heart of the feature",
+      "name": "The RESERVING pharmacy CAN redeem",
+      "rule": "The holder fulfils its own booking",
+      "why": "The patient attended; the pharmacist marks them present and the voucher is spent.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-reserved-ods-003",
+          "pharmacy_code": "TESTODSA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "code": 200,
+          "message": "voucher_successfully_redeemed",
+          "data": {
+            "redeemed_at": "2026-07-14T10:56:22.916Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_successfully_redeemed"
+      },
+      "ok": true
+    },
+    {
+      "group": "11. The ODS lock on /redeem — the heart of the feature",
+      "name": "Redeeming a reserved voucher clears the hold but KEEPS the audit trail",
+      "rule": "Redeemed=true, Reserved=false, reservation id/ODS retained",
+      "why": "The voucher is no longer held (it is spent), but we can still see which booking led to the jab.",
+      "request": {
+        "method": "read-back",
+        "path": "/voucher_exists (the Glide row)",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "$rowIndex": "Y322",
+          "$rowID": "e19EySX3RXCmIb5xaLf0bA",
+          "nU1fe": "",
+          "ucdcA": "fc-e2e-reserved-ods-003",
+          "jUvWW": "",
+          "FGPcQ": "",
+          "c2DVD": "",
+          "rwt65": "2026-07-14T10:56:22.916Z",
+          "pSQBv": "",
+          "fIWxQ": "",
+          "ICKSG": "",
+          "lDvvS": "",
+          "YsmfI": true,
+          "PRjtB": true,
+          "VR5ls": "",
+          "Gmh8H": "",
+          "Ng3Pu": "TESTODSA",
+          "QHYSb": "",
+          "K83Ne": "",
+          "kQDFK": "",
+          "P5Ba6": "2025-06-01T06:30:00.000Z",
+          "TACyQ": "2026-12-01T06:30:00.000Z",
+          "FQmBD": "",
+          "8ewhF": "e2e00000-0000-4000-8000-000000000090",
+          "N0NHK": "TESTODSA",
+          "3Ut4G": "2026-08-15T06:30:00.000Z",
+          "s08CS": "Flu vaccination",
+          "m7dYW": "2026-08-15T04:30:00.000Z",
+          "gwS5p": "e2e-appt-0090",
+          "EbhPG": false
+        }
+      },
+      "expected": {
+        "glide_columns": {
+          "YsmfI": true,
+          "EbhPG": false,
+          "8ewhF": "e2e00000-0000-4000-8000-000000000090",
+          "N0NHK": "TESTODSA"
+        }
+      },
+      "ok": true
+    },
+    {
+      "group": "12. Release — cancellation and did-not-attend",
+      "name": "Release with the correct reservationId",
+      "rule": "Reserved -> Activated, all reservation fields cleared",
+      "why": "The patient cancelled or did not attend. The voucher must go straight back into circulation.",
+      "request": {
+        "method": "POST",
+        "path": "/release",
+        "body": {
+          "code": "fc-e2e-reservable-002",
+          "odsCode": "TESTODSA",
+          "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "code": 200,
+          "message": "voucher_reservation_released",
+          "data": {
+            "voucher_code": "fc-e2e-reservable-002",
+            "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_reservation_released"
+      },
+      "ok": true
+    },
+    {
+      "group": "12. Release — cancellation and did-not-attend",
+      "name": "Glide is correctly reverted by a release",
+      "rule": "Reserved=false and EVERY reservation column is emptied",
+      "why": "Glide's cheap PATCH silently ignores empty values, so clearing goes through the mutations endpoint. Without that, a release left the id, ODS, deadline and appointment stranded on the row.",
+      "request": {
+        "method": "read-back",
+        "path": "/voucher_exists (the Glide row)",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "$rowIndex": "Y30w",
+          "$rowID": "k4wV4pKVTAKIEazWbjv09A",
+          "nU1fe": "",
+          "ucdcA": "fc-e2e-reservable-002",
+          "jUvWW": "",
+          "FGPcQ": "",
+          "c2DVD": "",
+          "rwt65": "",
+          "pSQBv": "",
+          "fIWxQ": "",
+          "ICKSG": "",
+          "lDvvS": "",
+          "YsmfI": "",
+          "PRjtB": true,
+          "VR5ls": "",
+          "Gmh8H": "",
+          "Ng3Pu": "",
+          "QHYSb": "",
+          "K83Ne": "",
+          "kQDFK": "",
+          "P5Ba6": "2025-06-01T06:30:00.000Z",
+          "TACyQ": "2026-12-01T06:30:00.000Z",
+          "FQmBD": "",
+          "8ewhF": "",
+          "N0NHK": "",
+          "3Ut4G": "",
+          "s08CS": "",
+          "m7dYW": "",
+          "gwS5p": "",
+          "EbhPG": false
+        }
+      },
+      "expected": {
+        "glide_columns": {
+          "EbhPG": false,
+          "8ewhF": "",
+          "N0NHK": "",
+          "3Ut4G": "",
+          "s08CS": "",
+          "m7dYW": "",
+          "gwS5p": "",
+          "YsmfI": ""
+        }
+      },
+      "ok": true
+    },
+    {
+      "group": "12. Release — cancellation and did-not-attend",
+      "name": "...and it is immediately re-bookable by the OTHER pharmacy",
+      "rule": "A released voucher returns to the pool",
+      "why": "The whole point of release: the slot frees up so someone else can have it.",
+      "request": {
+        "method": "POST",
+        "path": "/reserve",
+        "body": {
+          "redemption_code": "fc-e2e-reservable-002",
+          "odsCode": "TESTODSB",
+          "appointmentDate": "2026-07-24T10:56:26.318Z"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "code": 200,
+          "message": "voucher_successfully_reserved",
+          "data": {
+            "reservationId": "cbf3c8ba-cfa7-48f6-b8f6-66958bec9b0e",
+            "reservedUntil": "2026-07-24T12:56:26.318Z",
+            "odsCode": "TESTODSB",
+            "appointmentDate": "2026-07-24T10:56:26.318Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_successfully_reserved"
+      },
+      "ok": true
+    },
+    {
+      "group": "12. Release — cancellation and did-not-attend",
+      "name": "Release with the WRONG reservationId is refused",
+      "rule": "Only the booking that holds the voucher may release it",
+      "why": "Otherwise any caller could cancel someone else's appointment.",
+      "request": {
+        "method": "POST",
+        "path": "/release",
+        "body": {
+          "code": "fc-e2e-reserved-ods-004",
+          "reservationId": "not-your-booking"
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "reservation_mismatch"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "reservation_mismatch"
+      },
+      "ok": true
+    },
+    {
+      "group": "12. Release — cancellation and did-not-attend",
+      "name": "Releasing a voucher that was never reserved",
+      "rule": "There must be something to release",
+      "why": "Tells BeWell its state is out of sync rather than silently doing nothing.",
+      "request": {
+        "method": "POST",
+        "path": "/release",
+        "body": {
+          "code": "fc-e2e-reservable-003",
+          "reservationId": "no-such-booking"
+        }
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "business_logic_violation",
+          "details": "reservation_not_found"
+        }
+      },
+      "expected": {
+        "status": 404,
+        "code": "reservation_not_found"
+      },
+      "ok": true
+    },
+    {
+      "group": "12. Release — cancellation and did-not-attend",
+      "name": "A no-ODS reservation CAN still be released (the escape hatch)",
+      "rule": "Release is always available to un-stick a fail-closed voucher",
+      "why": "Fail-closed must never mean permanently stuck. Releasing it returns the voucher to normal service.",
+      "request": {
+        "method": "POST",
+        "path": "/release",
+        "body": {
+          "code": "fc-e2e-reserved-noods-003",
+          "reservationId": "e2e00000-0000-4000-8000-000000001102"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "code": 200,
+          "message": "voucher_reservation_released",
+          "data": {
+            "voucher_code": "fc-e2e-reserved-noods-003",
+            "reservationId": "e2e00000-0000-4000-8000-000000001102"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_reservation_released"
+      },
+      "ok": true
+    },
+    {
+      "group": "12. Release — cancellation and did-not-attend",
+      "name": "...and once released it redeems normally again",
+      "rule": "A freed voucher behaves like any other",
+      "why": "Closes the loop: fail-closed is a temporary block, not a death sentence.",
+      "request": {
+        "method": "POST",
+        "path": "/redeem",
+        "body": {
+          "voucher_code": "fc-e2e-reserved-noods-003",
+          "pharmacy_code": "TESTODSB"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": "success",
+          "code": 200,
+          "message": "voucher_successfully_redeemed",
+          "data": {
+            "redeemed_at": "2026-07-14T10:56:32.513Z"
+          }
+        }
+      },
+      "expected": {
+        "status": 200,
+        "code": "voucher_successfully_redeemed"
+      },
+      "ok": true
+    }
+  ]
+}

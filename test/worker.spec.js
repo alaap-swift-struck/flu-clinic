@@ -63,11 +63,30 @@ beforeAll(async () => {
       return as_json([{ rows: found ? [found] : [] }]);
     }
 
-    // --- Glide V2: PATCH by row id. Writes land in TABLE, so later reads see them. ---
+    // --- Glide mutation endpoint (set-columns-in-row). THIS one honours "" as
+    //     "empty this cell", which is why a release has to go through it. ---
+    if (url === "https://api.glideapp.io/api/function/mutateTables") {
+      const { mutations } = JSON.parse(init.body);
+      for (const mutation of mutations) {
+        const target = TABLE.find((r) => r.$rowID === mutation.rowID);
+        Object.assign(target, mutation.columnValues);
+      }
+      return as_json({ ok: true });
+    }
+
+    // --- Glide V2: PATCH by row id. Sets values cheaply, but SILENTLY IGNORES ""
+    //     and null — so it can set a cell and never empty one. That is real
+    //     production behaviour, and a naive overwrite here previously let a genuine
+    //     bug through: a release appeared to clear the row locally while leaving the
+    //     reservation stranded in the live table. ---
     if (url.startsWith("https://api.glideapps.com/tables/")) {
       const row_id = url.split("/").pop();
       const target = TABLE.find((r) => r.$rowID === row_id);
-      Object.assign(target, JSON.parse(init.body));
+
+      for (const [column, value] of Object.entries(JSON.parse(init.body))) {
+        if (value === "" || value === null) continue;
+        target[column] = value;
+      }
       return as_json({ ok: true });
     }
 

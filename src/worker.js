@@ -14,6 +14,33 @@
  * ============================================================================
  */
 
+// --- SECTION 0: EDGE INPUT SANITISATION ------------------------------------
+
+/**
+ * Voucher / redemption codes — trim + lowercase.
+ *
+ * Pharmacists type and paste these codes by hand, so stray whitespace and mixed
+ * casing are routine (`  FC25-HASL-R4XO `, `fc25-hasl-r4xo`, ...). Glide's query
+ * API can only do an exact match — its SQL subset allows no LOWER()/TRIM() in the
+ * WHERE clause — so BOTH sides must be pre-normalised: codes are stored
+ * lowercase+trimmed in Glide, and every code arriving here is normalised the same
+ * way. That makes a lookup impossible to miss on casing or whitespace alone.
+ */
+function sanitize_voucher_code(raw_value) {
+  return String(raw_value).trim().toLowerCase();
+}
+
+/**
+ * Pharmacy / ODS codes — trim + uppercase.
+ *
+ * These are conventionally uppercase in the data already (TUL218, FWE23), so
+ * normalising on the way in both matches how they are stored and keeps the
+ * reservation ODS-lock comparison exact.
+ */
+function sanitize_pharmacy_code(raw_value) {
+  return String(raw_value).trim().toUpperCase();
+}
+
 // --- SECTION 1: GLIDE API HELPERS ------------------------------------------
 
 /**
@@ -297,7 +324,11 @@ export default {
         return new Response(JSON.stringify({ error: "missing_required_voucher_code_or_pharmacy_code_parameters" }), { status: 422 });
       }
 
-      const sanitized_voucher_code = raw_voucher_string.trim().toUpperCase();
+      // Normalise both identifiers at the edge (see SECTION 0). The voucher code
+      // also becomes the Durable Object shard key below, so it must be stable.
+      const sanitized_voucher_code = sanitize_voucher_code(raw_voucher_string);
+      const sanitized_pharmacy_code = sanitize_pharmacy_code(raw_pharmacy_string);
+
       const url_endpoint_path = new URL(request.url).pathname;
 
       let directed_internal_action = "";
@@ -318,7 +349,7 @@ export default {
 
       const forward_durable_payload = {
         voucher_code: sanitized_voucher_code,
-        pharmacy_code: raw_pharmacy_string,
+        pharmacy_code: sanitized_pharmacy_code,
         requested_action: directed_internal_action,
       };
 

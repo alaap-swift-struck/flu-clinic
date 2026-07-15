@@ -1,0 +1,265 @@
+{
+  "fresh": {
+    "purpose": "activated, in-season, unreserved — walk-in redemption + read-only checks",
+    "codes": [
+      "fc-qa-fresh-001",
+      "fc-qa-fresh-002",
+      "fc-qa-fresh-003",
+      "fc-qa-fresh-004",
+      "fc-qa-fresh-005",
+      "fc-qa-fresh-006",
+      "fc-qa-fresh-007",
+      "fc-qa-fresh-008",
+      "fc-qa-fresh-009",
+      "fc-qa-fresh-010",
+      "fc-qa-fresh-011",
+      "fc-qa-fresh-012",
+      "fc-qa-fresh-013",
+      "fc-qa-fresh-014",
+      "fc-qa-fresh-015",
+      "fc-qa-fresh-016",
+      "fc-qa-fresh-017",
+      "fc-qa-fresh-018",
+      "fc-qa-fresh-019",
+      "fc-qa-fresh-020"
+    ],
+    "reservations": {}
+  },
+  "reservable": {
+    "purpose": "the full booking lifecycle: validate, reserve, reschedule, ODS lock, release",
+    "codes": [
+      "fc-qa-reservable-001",
+      "fc-qa-reservable-002",
+      "fc-qa-reservable-003",
+      "fc-qa-reservable-004",
+      "fc-qa-reservable-005",
+      "fc-qa-reservable-006",
+      "fc-qa-reservable-007",
+      "fc-qa-reservable-008",
+      "fc-qa-reservable-009",
+      "fc-qa-reservable-010",
+      "fc-qa-reservable-011",
+      "fc-qa-reservable-012",
+      "fc-qa-reservable-013",
+      "fc-qa-reservable-014",
+      "fc-qa-reservable-015",
+      "fc-qa-reservable-016",
+      "fc-qa-reservable-017",
+      "fc-qa-reservable-018",
+      "fc-qa-reservable-019",
+      "fc-qa-reservable-020",
+      "fc-qa-reservable-021",
+      "fc-qa-reservable-022",
+      "fc-qa-reservable-023",
+      "fc-qa-reservable-024",
+      "fc-qa-reservable-025"
+    ],
+    "reservations": {}
+  },
+  "concurrency": {
+    "purpose": "20-simultaneous-scan stress test — exactly one winner per voucher",
+    "codes": [
+      "fc-qa-concurrency-001",
+      "fc-qa-concurrency-002",
+      "fc-qa-concurrency-003",
+      "fc-qa-concurrency-004",
+      "fc-qa-concurrency-005",
+      "fc-qa-concurrency-006",
+      "fc-qa-concurrency-007",
+      "fc-qa-concurrency-008",
+      "fc-qa-concurrency-009",
+      "fc-qa-concurrency-010"
+    ],
+    "reservations": {}
+  },
+  "redeemed": {
+    "purpose": "already redeemed -> 409 voucher_already_redeemed",
+    "codes": [
+      "fc-qa-redeemed-001",
+      "fc-qa-redeemed-002",
+      "fc-qa-redeemed-003",
+      "fc-qa-redeemed-004",
+      "fc-qa-redeemed-005",
+      "fc-qa-redeemed-006",
+      "fc-qa-redeemed-007",
+      "fc-qa-redeemed-008"
+    ],
+    "reservations": {}
+  },
+  "unactivated": {
+    "purpose": "never activated -> 400 voucher_not_activated",
+    "codes": [
+      "fc-qa-unactivated-001",
+      "fc-qa-unactivated-002",
+      "fc-qa-unactivated-003",
+      "fc-qa-unactivated-004",
+      "fc-qa-unactivated-005",
+      "fc-qa-unactivated-006",
+      "fc-qa-unactivated-007",
+      "fc-qa-unactivated-008"
+    ],
+    "reservations": {}
+  },
+  "expired": {
+    "purpose": "season already ended -> 403 voucher_expired",
+    "codes": [
+      "fc-qa-expired-001",
+      "fc-qa-expired-002",
+      "fc-qa-expired-003",
+      "fc-qa-expired-004",
+      "fc-qa-expired-005",
+      "fc-qa-expired-006",
+      "fc-qa-expired-007",
+      "fc-qa-expired-008"
+    ],
+    "reservations": {}
+  },
+  "future": {
+    "purpose": "season has not opened -> 403 voucher_not_yet_valid",
+    "codes": [
+      "fc-qa-future-001",
+      "fc-qa-future-002",
+      "fc-qa-future-003",
+      "fc-qa-future-004",
+      "fc-qa-future-005",
+      "fc-qa-future-006",
+      "fc-qa-future-007",
+      "fc-qa-future-008"
+    ],
+    "reservations": {}
+  },
+  "reserved-ods": {
+    "purpose": "reserved in Glide WITH an ODS -> lock enforced; releasable by id",
+    "codes": [
+      "fc-qa-reserved-ods-001",
+      "fc-qa-reserved-ods-002",
+      "fc-qa-reserved-ods-003",
+      "fc-qa-reserved-ods-004",
+      "fc-qa-reserved-ods-005",
+      "fc-qa-reserved-ods-006",
+      "fc-qa-reserved-ods-007",
+      "fc-qa-reserved-ods-008",
+      "fc-qa-reserved-ods-009",
+      "fc-qa-reserved-ods-010",
+      "fc-qa-reserved-ods-011",
+      "fc-qa-reserved-ods-012"
+    ],
+    "reservations": {
+      "fc-qa-reserved-ods-001": {
+        "reservationId": "fc-qa-resv-0088",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-002": {
+        "reservationId": "fc-qa-resv-0089",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-003": {
+        "reservationId": "fc-qa-resv-0090",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-004": {
+        "reservationId": "fc-qa-resv-0091",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-005": {
+        "reservationId": "fc-qa-resv-0092",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-006": {
+        "reservationId": "fc-qa-resv-0093",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-007": {
+        "reservationId": "fc-qa-resv-0094",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-008": {
+        "reservationId": "fc-qa-resv-0095",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-009": {
+        "reservationId": "fc-qa-resv-0096",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-010": {
+        "reservationId": "fc-qa-resv-0097",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-011": {
+        "reservationId": "fc-qa-resv-0098",
+        "odsCode": "TESTODSA"
+      },
+      "fc-qa-reserved-ods-012": {
+        "reservationId": "fc-qa-resv-0099",
+        "odsCode": "TESTODSA"
+      }
+    }
+  },
+  "reserved-noods": {
+    "purpose": "reserved in Glide with NO ODS -> fail closed, 403 voucher_reservation_ods_missing",
+    "codes": [
+      "fc-qa-reserved-noods-001",
+      "fc-qa-reserved-noods-002",
+      "fc-qa-reserved-noods-003",
+      "fc-qa-reserved-noods-004",
+      "fc-qa-reserved-noods-005",
+      "fc-qa-reserved-noods-006",
+      "fc-qa-reserved-noods-007",
+      "fc-qa-reserved-noods-008",
+      "fc-qa-reserved-noods-009",
+      "fc-qa-reserved-noods-010",
+      "fc-qa-reserved-noods-011",
+      "fc-qa-reserved-noods-012"
+    ],
+    "reservations": {
+      "fc-qa-reserved-noods-001": {
+        "reservationId": "fc-qa-resv-1100",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-002": {
+        "reservationId": "fc-qa-resv-1101",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-003": {
+        "reservationId": "fc-qa-resv-1102",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-004": {
+        "reservationId": "fc-qa-resv-1103",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-005": {
+        "reservationId": "fc-qa-resv-1104",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-006": {
+        "reservationId": "fc-qa-resv-1105",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-007": {
+        "reservationId": "fc-qa-resv-1106",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-008": {
+        "reservationId": "fc-qa-resv-1107",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-009": {
+        "reservationId": "fc-qa-resv-1108",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-010": {
+        "reservationId": "fc-qa-resv-1109",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-011": {
+        "reservationId": "fc-qa-resv-1110",
+        "odsCode": null
+      },
+      "fc-qa-reserved-noods-012": {
+        "reservationId": "fc-qa-resv-1111",
+        "odsCode": null
+      }
+    }
+  }
+}

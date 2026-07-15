@@ -2,17 +2,30 @@
  * Generates a Glide-importable CSV of test vouchers covering every endpoint and
  * every scenario, plus a JSON manifest that scripts/e2e-full.mjs drives.
  *
- *   node scripts/generate-test-rows.mjs
+ *   node scripts/generate-test-rows.mjs                 # our suite  (fc-e2e-*)
+ *   node scripts/generate-test-rows.mjs --prefix fc-qa  # teammate's suite (fc-qa-*)
  *
- * Writes:
- *   test-data/fc2y-test-rows.csv   <- import this into the Glide voucher table
- *   test-data/fc2y-test-rows.json  <- the manifest the e2e runner reads
+ * The --prefix gives each person an INDEPENDENT set of rows with its own code
+ * namespace, so two people can run the suite at the same time without consuming
+ * each other's vouchers. Run the runner with the matching --prefix.
+ *
+ * Writes (for the default prefix):
+ *   test-data/fc-e2e-test-rows.csv   <- import this into the Glide voucher table
+ *   test-data/fc-e2e-test-rows.json  <- the manifest / reference
  *
  * Row IDs are deliberately omitted — Glide assigns those on import. Every voucher
  * code is already lowercase + trimmed, which the API now requires.
  */
 
 import { mkdirSync, writeFileSync } from "node:fs";
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((pairs, token, i, all) => {
+    if (token.startsWith("--")) pairs.push([token.slice(2), all[i + 1]]);
+    return pairs;
+  }, []),
+);
+const PREFIX = (args.prefix ?? "fc-e2e").replace(/[^a-z0-9-]/g, "").toLowerCase();
 
 // --- season windows (today is inside SEASON_IN only) ------------------------
 const SEASON_IN = { from: "2025-06-01T12:00:00.000Z", until: "2026-12-01T12:00:00.000Z" };
@@ -23,8 +36,9 @@ const APPOINTMENT_AT = "2026-08-15T10:00:00.000Z";
 const RESERVED_UNTIL = "2026-08-15T12:00:00.000Z"; // appointment + the 120-min buffer
 const RESERVING_ODS = "TESTODSA";
 
-/** Stable, UUID-shaped reservation ids so the runner knows them without guessing. */
-const reservation_id = (n) => `e2e00000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+/** Readable, per-suite reservation ids (the runner reads the real value back from
+ *  Glide, so these only need to be unique and recognisable). */
+const reservation_id = (n) => `${PREFIX}-resv-${String(n).padStart(4, "0")}`;
 
 const FAMILIES = [
   {
@@ -142,7 +156,7 @@ for (const family of FAMILIES) {
   for (let n = 1; n <= family.count; n++) {
     counter++;
     const spec = family.build(counter);
-    const code = `fc-e2e-${family.key}-${String(n).padStart(3, "0")}`;
+    const code = `${PREFIX}-${family.key}-${String(n).padStart(3, "0")}`;
 
     manifest[family.key].codes.push(code);
     if (spec.reserved) {
@@ -176,11 +190,14 @@ for (const family of FAMILIES) {
 }
 
 mkdirSync("test-data", { recursive: true });
-writeFileSync("test-data/fc2y-test-rows.csv", [HEADERS.map(csv_cell).join(","), ...rows].join("\n") + "\n");
-writeFileSync("test-data/fc2y-test-rows.json", JSON.stringify(manifest, null, 2) + "\n");
+const csv_path = `test-data/${PREFIX}-test-rows.csv`;
+const json_path = `test-data/${PREFIX}-test-rows.json`;
+writeFileSync(csv_path, [HEADERS.map(csv_cell).join(","), ...rows].join("\n") + "\n");
+writeFileSync(json_path, JSON.stringify(manifest, null, 2) + "\n");
 
-console.log(`wrote ${rows.length} rows -> test-data/fc2y-test-rows.csv\n`);
+console.log(`wrote ${rows.length} rows (prefix "${PREFIX}") -> ${csv_path}\n`);
 for (const [key, family] of Object.entries(manifest)) {
-  console.log(`  ${String(family.codes.length).padStart(3)}  fc-e2e-${key}-*  — ${family.purpose}`);
+  console.log(`  ${String(family.codes.length).padStart(3)}  ${PREFIX}-${key}-*  — ${family.purpose}`);
 }
-console.log("\nAll codes are lowercase + trimmed. Row IDs are left for Glide to assign.");
+console.log(`\nAll codes are lowercase + trimmed. Row IDs are left for Glide to assign.`);
+console.log(`Run the suite against these with:  node scripts/e2e-full.mjs --key <key> --prefix ${PREFIX}`);

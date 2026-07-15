@@ -31,6 +31,10 @@ if (!KEY) {
   process.exit(1);
 }
 
+// Which suite of test rows to run against. Must match the --prefix used to
+// generate + import them (default fc-e2e; e.g. fc-qa for a teammate's set).
+const PREFIX = (args.prefix ?? "fc-e2e").replace(/[^a-z0-9-]/g, "").toLowerCase();
+
 const ODS_A = "TESTODSA"; // the ODS the pre-reserved Glide rows are locked to
 const ODS_B = "TESTODSB";
 const in_days = (n) => new Date(Date.now() + n * 86_400_000).toISOString();
@@ -117,7 +121,7 @@ async function inspect(code) {
 async function pick(family, n, predicate) {
   const found = [];
   for (let i = 1; i <= FAMILY_SIZE[family] && found.length < n; i++) {
-    const code = `fc-e2e-${family}-${String(i).padStart(3, "0")}`;
+    const code = `${PREFIX}-${family}-${String(i).padStart(3, "0")}`;
     const state = await inspect(code);
     if (state && predicate(state)) found.push(state);
   }

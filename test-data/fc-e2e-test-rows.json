@@ -146,51 +146,51 @@
     ],
     "reservations": {
       "fc-e2e-reserved-ods-001": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000088",
+        "reservationId": "fc-e2e-resv-0088",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-002": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000089",
+        "reservationId": "fc-e2e-resv-0089",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-003": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000090",
+        "reservationId": "fc-e2e-resv-0090",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-004": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000091",
+        "reservationId": "fc-e2e-resv-0091",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-005": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000092",
+        "reservationId": "fc-e2e-resv-0092",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-006": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000093",
+        "reservationId": "fc-e2e-resv-0093",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-007": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000094",
+        "reservationId": "fc-e2e-resv-0094",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-008": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000095",
+        "reservationId": "fc-e2e-resv-0095",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-009": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000096",
+        "reservationId": "fc-e2e-resv-0096",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-010": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000097",
+        "reservationId": "fc-e2e-resv-0097",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-011": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000098",
+        "reservationId": "fc-e2e-resv-0098",
         "odsCode": "TESTODSA"
       },
       "fc-e2e-reserved-ods-012": {
-        "reservationId": "e2e00000-0000-4000-8000-000000000099",
+        "reservationId": "fc-e2e-resv-0099",
         "odsCode": "TESTODSA"
       }
     }
@@ -213,51 +213,51 @@
     ],
     "reservations": {
       "fc-e2e-reserved-noods-001": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001100",
+        "reservationId": "fc-e2e-resv-1100",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-002": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001101",
+        "reservationId": "fc-e2e-resv-1101",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-003": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001102",
+        "reservationId": "fc-e2e-resv-1102",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-004": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001103",
+        "reservationId": "fc-e2e-resv-1103",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-005": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001104",
+        "reservationId": "fc-e2e-resv-1104",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-006": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001105",
+        "reservationId": "fc-e2e-resv-1105",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-007": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001106",
+        "reservationId": "fc-e2e-resv-1106",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-008": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001107",
+        "reservationId": "fc-e2e-resv-1107",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-009": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001108",
+        "reservationId": "fc-e2e-resv-1108",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-010": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001109",
+        "reservationId": "fc-e2e-resv-1109",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-011": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001110",
+        "reservationId": "fc-e2e-resv-1110",
         "odsCode": null
       },
       "fc-e2e-reserved-noods-012": {
-        "reservationId": "e2e00000-0000-4000-8000-000000001111",
+        "reservationId": "fc-e2e-resv-1111",
         "odsCode": null
       }
     }

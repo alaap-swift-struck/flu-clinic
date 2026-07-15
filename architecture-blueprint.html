@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Architecture blueprint</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.34.0/dist/tabler-icons.min.css">
+<style>
+:root{--font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body{margin:0;height:100%;background:#0E1014;font-family:var(--font-sans)}
+.bp{position:relative;height:100vh;background:#0E1014;overflow:hidden;font-family:var(--font-sans);color:#E8EAED}
+.bp *{box-sizing:border-box}
+.bp-bar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:6px;padding:0 12px;z-index:30;background:rgba(14,16,20,.85);border-bottom:1px solid rgba(255,255,255,.06)}
+.bp-title{font-size:13px;font-weight:500;color:#C6CCD4;margin-right:6px;white-space:nowrap}
+.bp-tabs{display:flex;gap:6px}
+.bp-tab{appearance:none;border:1px solid rgba(255,255,255,.10);background:transparent;color:#AEB4BE;font:inherit;font-size:13px;padding:6px 12px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.bp-tab:hover{background:rgba(255,255,255,.05);color:#E8EAED}
+.bp-tab.on{background:#1C2230;color:#fff;border-color:rgba(255,255,255,.18)}
+.bp-sp{flex:1}
+.bp-ic{appearance:none;width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.10);background:transparent;color:#AEB4BE;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px}
+.bp-ic:hover{background:rgba(255,255,255,.06);color:#fff}
+.bp-ic:disabled{opacity:.3;cursor:default}
+.bp-canvas{position:absolute;inset:52px 0 0 0;overflow:hidden;cursor:grab}
+.bp-canvas.drag{cursor:grabbing}
+.bp-canvas::before{content:"";position:absolute;inset:-300px;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1px);background-size:27px 27px;animation:bpdrift 26s linear infinite;pointer-events:none}
+@keyframes bpdrift{to{transform:translate(27px,27px)}}
+.bp-world{position:absolute;top:0;left:0;width:1500px;height:780px;transform-origin:0 0}
+.bp-edges{position:absolute;top:0;left:0;overflow:visible;z-index:3}
+.edge{fill:none;stroke:#3A4150;stroke-width:1.5}
+.edge.flow{stroke-dasharray:5 6;animation:bpdash 1.1s linear infinite}
+.edge.pl{stroke:#363B47;stroke-dasharray:2 6;opacity:.6}
+.edge.hot{stroke:#7CE0C6;stroke-width:2.5}
+@keyframes bpdash{to{stroke-dashoffset:-22}}
+.pulse{fill:#7CE0C6}
+.zone{position:absolute;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.018);border-radius:16px;z-index:2;transition:opacity .4s}
+.zone-l{position:absolute;top:9px;left:14px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#646B76}
+.node{position:absolute;width:184px;min-height:56px;background:#161A22;border:1px solid rgba(255,255,255,.09);border-left:3px solid #888;border-radius:12px;padding:9px 11px;cursor:pointer;transition:left .55s cubic-bezier(.4,0,.2,1),top .55s cubic-bezier(.4,0,.2,1),opacity .4s,box-shadow .25s;display:flex;gap:10px;align-items:center;z-index:10}
+.node:hover{box-shadow:0 0 0 1px rgba(255,255,255,.18),0 6px 20px rgba(0,0,0,.45)}
+.node.sel{box-shadow:0 0 0 2px #7CE0C6}
+.node.pl{border-style:dashed}
+.node.dim,.grp.dim,.zone.dim{opacity:.18}
+.node.hot{box-shadow:0 0 0 2px rgba(124,224,198,.95),0 8px 28px rgba(0,0,0,.55);z-index:14}
+.n-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
+.n-l{font-size:13.5px;font-weight:500;line-height:1.25}
+.n-s{font-size:11px;color:#8B93A0;margin-top:2px}
+.grp{position:absolute;border:1px dashed rgba(255,255,255,.14);border-radius:14px;padding:32px 14px 14px;z-index:8;transition:opacity .4s,border-color .3s}
+.grp.hot{border-color:rgba(124,224,198,.7)}
+.grp-l{position:absolute;top:-11px;left:14px;background:#0E1014;padding:0 8px;font-size:12px;color:#AEB4BE;max-width:94%}
+.grp-w{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;height:100%}
+.chip{border:1px solid rgba(255,255,255,.08);border-left:3px solid #888;border-radius:9px;padding:7px 10px;font-size:12px;color:#C6CCD4;height:fit-content;background:#161A22;cursor:pointer;transition:box-shadow .2s,background .2s}
+.chip:hover{background:#1B2029;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+.chip.pl{color:#7A828E}
+.bp-top{position:absolute;top:60px;left:0;right:0;text-align:center;font-size:12.5px;color:#9AA1AB;z-index:24;padding:0 18px;pointer-events:none;line-height:1.5}
+.bp-legend{position:absolute;top:96px;left:12px;display:flex;flex-direction:column;gap:5px;z-index:25;background:rgba(14,16,20,.78);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:9px 11px}
+.lg{display:flex;align-items:center;gap:7px;font-size:11px;color:#9AA1AB}
+.lg i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:0 0 auto}
+.bp-wt{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:26;display:flex;align-items:center;gap:9px;background:rgba(17,20,27,.95);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:8px 11px;max-width:90%}
+.bp-wt-cap{font-size:12.5px;line-height:1.45;color:#D8DCE2;max-width:520px}
+.bp-wt-play{appearance:none;border:none;background:transparent;color:#7CE0C6;font:inherit;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:7px;padding:5px 9px}
+.bp-wt-n{font-size:11px;color:#7A828E;white-space:nowrap}
+.bp-detail{position:absolute;top:52px;right:0;bottom:0;width:320px;background:#11141B;border-left:1px solid rgba(255,255,255,.08);transform:translateX(103%);transition:transform .35s;z-index:40;padding:18px;overflow:auto}
+.bp-detail.on{transform:translateX(0)}
+.bp-dh{display:flex;gap:10px;align-items:flex-start}
+.bp-dt{font-size:15px;font-weight:500;line-height:1.25}
+.bp-ds{font-size:11.5px;color:#8B93A0;margin-top:2px}
+.bp-dd{font-size:13px;line-height:1.62;color:#C6CCD0;margin-top:14px}
+.bp-df{font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#7CE0C6;margin-top:13px;word-break:break-all}
+.bp-dx{position:absolute;top:12px;right:12px;cursor:pointer;color:#8B93A0;font-size:18px;background:none;border:none}
+</style>
+</head>
+<body>
+<div class="bp" id="bp">
+  <div class="bp-bar">
+    <span class="bp-title" id="bp-titlel"></span>
+    <div class="bp-tabs" id="bp-tabs"></div>
+    <span class="bp-sp"></span>
+    <button class="bp-ic" id="bp-out" aria-label="zoom out"><i class="ti ti-minus"></i></button>
+    <button class="bp-ic" id="bp-in" aria-label="zoom in"><i class="ti ti-plus"></i></button>
+    <button class="bp-ic" id="bp-fit" aria-label="fit to screen"><i class="ti ti-maximize"></i></button>
+  </div>
+  <div class="bp-canvas" id="bp-canvas">
+    <div class="bp-world" id="bp-world">
+      <div id="bp-zones"></div>
+      <svg class="bp-edges" id="bp-edges" width="1500" height="780"></svg>
+      <div id="bp-groups"></div>
+    </div>
+  </div>
+  <div class="bp-top" id="bp-top"></div>
+  <div class="bp-legend" id="bp-legend"></div>
+  <div class="bp-wt" id="bp-wt">
+    <button class="bp-ic" id="wt-prev" aria-label="previous step"><i class="ti ti-chevron-left"></i></button>
+    <button class="bp-wt-play" id="wt-play"><i class="ti ti-player-play"></i> Play the plain-English walkthrough</button>
+    <div class="bp-wt-cap" id="wt-cap"></div>
+    <button class="bp-ic" id="wt-next" aria-label="next step"><i class="ti ti-chevron-right"></i></button>
+    <span class="bp-wt-n" id="wt-n"></span>
+    <button class="bp-ic" id="wt-close" aria-label="exit walkthrough"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="bp-detail" id="bp-detail">
+    <button class="bp-dx" id="bp-dx" aria-label="close"><i class="ti ti-x"></i></button>
+    <div class="bp-dh"><div class="n-ic" id="bp-di"></div><div><div class="bp-dt" id="bp-dt"></div><div class="bp-ds" id="bp-dsub"></div></div></div>
+    <div class="bp-dd" id="bp-dd"></div>
+    <div class="bp-df" id="bp-dfile"></div>
+  </div>
+</div>
+<script>
+/* MODEL-START */
+const MODEL = {"title":"Flu Clinic 2 You — Redemption API blueprint","colors":{"client":"#5B8DEF","gateway":"#2BB0A6","cashier":"#E8A24E","glide":"#9B87F5","store":"#E07BB0","doc":"#8A93A3","planned":"#6B7686"},"cat":{"client":"Who calls in","gateway":"Front desk (the Bouncer)","cashier":"Per-voucher till (the Cashier)","glide":"Glide — source of truth","store":"Fast edge memory","doc":"Code & docs","planned":"Coming soon"},"legend":["client","gateway","cashier","glide","store","doc"],"tabs":[{"v":"how","label":"How it works","icon":"ti-route"},{"v":"data","label":"Where data lives","icon":"ti-database"},{"v":"code","label":"Where the code lives","icon":"ti-folder"}],"walkthroughView":"how","nodes":{"client_pharmacy":{"h":"A pharmacy scans a code","t":"Pharmacy software — HTTPS POST","c":"client","i":"ti-building-store","f":"","d":"The everyday caller: a pharmacist enters a voucher code to redeem it. Sends just the code and its branch (ODS) code with a Bearer key. Walk-in redemptions never touch reservations."},"client_bewell":{"h":"BeWell books a slot","t":"Booking portal — HTTPS POST","c":"client","i":"ti-calendar-event","f":"","d":"The third-party booking portal. Calls /validate to check eligibility, /reserve to hold a voucher for one pharmacy, and /release to cancel. Speaks its own field names (redemption_code, odsCode) which the worker accepts as aliases."},"worker":{"h":"Checks who's calling, then routes","t":"Edge Worker — the Bouncer","c":"gateway","i":"ti-shield-check","f":"src/worker.js","d":"The only public door. Rejects anything that isn't a POST with a valid Bearer key, trims + lowercases the voucher code, matches one of 9 routes, then hands the request to that voucher's own till. Stateless — it decides nothing about the voucher itself."},"kv":{"h":"The guest list of API keys","t":"AUTH_KEYS — Cloudflare KV","c":"store","i":"ti-key","f":"wrangler.jsonc","d":"A fast, globally-distributed list of valid Bearer keys (namespace fc2y_api_keys), one per provider group. The Bouncer checks every request against it in milliseconds. Revoking a key is just deleting it here."},"cashier":{"h":"One till per voucher code","t":"VoucherDO — Durable Object","c":"cashier","i":"ti-lock-square-rounded","f":"src/worker.js","d":"Cloudflare guarantees exactly one of these exists per voucher code (idFromName). It processes requests for that code strictly one-at-a-time through a mutex queue, so the same voucher can never be redeemed twice at once — the race condition the whole design exists to kill."},"do_mem":{"h":"The till's sticky notes","t":"DO local storage — is_spent + reservation","c":"store","i":"ti-note","f":"src/worker.js","d":"Tiny notes the till keeps on its own zero-latency disk: 'is_spent' after a redemption (blocks a re-scan in ~2ms) and a mirror of the current reservation (beats Glide's sync lag). A single alarm wipes them clean — or auto-releases a no-show."},"glide_fn":{"h":"SQL read, and clears","t":"Function API — api.glideapp.io","c":"glide","i":"ti-search","f":"src/worker.js","d":"The pricier Glide API. queryTables runs the SQL lookup by voucher code (find the row + its hidden $rowID); mutateTables empties cells on release. The only API that can blank a field."},"glide_rest":{"h":"Cheap, fast writes","t":"V2 REST API — api.glideapps.com","c":"glide","i":"ti-bolt","f":"src/worker.js","d":"A single PATCH by row id, ~1000x cheaper. Sets values on reserve and redeem. Fast — but it can only SET a cell, never empty one, which is why clearing uses the Function API instead."},"glide":{"h":"The voucher table (the truth)","t":"Glide Big Table — 6,639 rows","c":"glide","i":"ti-database","f":"","d":"The single source of truth for every voucher: activated, redeemed, reserved, season dates, patient. The till never trusts its local notes over this — the notes only cover the propagation gap while Glide syncs."}},"views":{"how":{"orient":"h","zones":[{"x":20,"y":90,"w":250,"h":340,"l":"Who calls in"},{"x":312,"y":110,"w":236,"h":300,"l":"Cloudflare edge"},{"x":672,"y":110,"w":236,"h":300,"l":"The per-voucher till"},{"x":1000,"y":70,"w":480,"h":360,"l":"Glide"}],"nodes":{"client_pharmacy":[40,140],"client_bewell":[40,320],"worker":[340,150],"kv":[340,330],"cashier":[700,150],"do_mem":[700,330],"glide_fn":[1030,120],"glide_rest":[1030,300],"glide":[1296,210]},"groups":[],"edges":[["client_pharmacy","worker"],["client_bewell","worker"],["worker","kv"],["worker","cashier"],["cashier","do_mem"],["cashier","glide_fn"],["cashier","glide_rest"],["glide_fn","glide"],["glide_rest","glide"]]},"data":{"orient":"h","zones":[{"x":480,"y":50,"w":540,"h":500,"l":"Durable — the source of truth"},{"x":1050,"y":50,"w":380,"h":590,"l":"Ephemeral — self-wiping edge memory"}],"nodes":{"glide":[660,90],"kv":[1150,90],"do_mem":[1150,360]},"groups":[{"id":"gcols","x":520,"y":190,"w":460,"h":330,"l":"What each voucher row holds","cc":"glide","cs":"Glide column","ci":"ti-columns-3","chips":[["ucdcA — voucher code",0,"The human-readable code, stored lowercase + trimmed. The WHERE key for the SQL lookup."],["PRjtB — activated",0,"True once the patient claims the voucher online."],["YsmfI — redeemed",0,"True once the jab is given. A terminal state."],["rwt65 — redeemed at",0,"UTC timestamp written on redemption."],["Ng3Pu — redeeming pharmacy",0,"The ODS code that spent it."],["P5Ba6 / TACyQ — season window",0,"Active-from / expires-after. The expiry gate reads these."],["EbhPG — reserved",0,"True while a booking holds the voucher."],["8ewhF — reservation id",0,"The booking's unique id; BeWell stores it to reschedule or release."],["N0NHK — reservation ODS",0,"The pharmacy the voucher is locked to — the ODS lock compares against this."],["3Ut4G — reserved until",0,"Auto-release deadline (appointment + buffer)."],["s08CS / m7dYW / gwS5p — booking detail",0,"Service, appointment time, appointment id."]]},{"id":"kvg","x":1090,"y":190,"w":300,"h":120,"l":"The guest list","cc":"store","cs":"KV entry","ci":"ti-key","chips":[["one Bearer key per provider group",0,"The worker checks each request's key against this in milliseconds. Revoke = delete the entry. No rotation UI by design."]]},{"id":"domemg","x":1090,"y":460,"w":320,"h":160,"l":"The till's temporary notes","cc":"store","cs":"local note","ci":"ti-note","chips":[["is_spent — blocks a re-scan (~2ms)",0,"Set the instant a voucher is redeemed, so a second scan is refused without waiting on Glide."],["reservation — mirror of the lock",0,"A local copy of the current hold, so a redeem moments after a reserve isn't fooled by Glide's sync lag."],["alarm — auto-wipe / auto-release",0,"One timer, two jobs: wipe is_spent after a redemption, or auto-release a no-show reservation."]]}],"edges":[]},"code":{"orient":"h","zones":[{"x":40,"y":40,"w":1400,"h":560,"l":"flu-clinic/ (the repo)"}],"nodes":{},"groups":[{"id":"gsrc","x":90,"y":90,"w":380,"h":150,"l":"The whole API — src/","cc":"gateway","cs":"source file","ci":"ti-file-code","chips":[["worker.js — router + VoucherDO + Glide",0,"The whole monolith: SECTION 0 config + sanitisation, 1 Glide helpers, 2 validators, 3 the Durable Object, 4 the edge router."]]},{"id":"gtest","x":510,"y":90,"w":380,"h":190,"l":"Proves the logic — test/","cc":"cashier","cs":"test file","ci":"ti-flask","chips":[["worker.spec.js — 34 tests, Glide mocked",0,"Runs the real worker + Durable Object in Cloudflare's runtime against a faithful in-memory Glide fake."],["vitest.config.mjs",0,"Wires the Cloudflare Workers test pool."]]},{"id":"gscripts","x":930,"y":90,"w":470,"h":250,"l":"Test data & live checks — scripts/","cc":"client","cs":"script","ci":"ti-terminal-2","chips":[["generate-test-rows.mjs — 111-row CSVs",0,"Builds a Glide-importable test set per --prefix (fc-e2e, fc-qa)."],["e2e-full.mjs — 56 live scenarios",0,"Drives the deployed API against real Glide; self-selects unused rows so it re-runs safely."],["build-report.mjs — the HTML reference",0,"Turns captured evidence into the behaviour report."],["e2e.mjs — quick live smoke",0,"A shorter end-to-end pass."],["build-blueprint.mjs — this map",0,"Regenerates architecture-blueprint.html from the live model."]]},{"id":"gconfig","x":90,"y":300,"w":380,"h":170,"l":"How it deploys","cc":"store","cs":"config","ci":"ti-settings","chips":[["wrangler.jsonc — bindings + DO migration",0,"KV AUTH_KEYS, DO VOUCHER_DO, AUTO_RELEASE_BUFFER_MINUTES, compatibility date."],["package.json — scripts + wrangler",0,"dev / test / deploy."]]},{"id":"gdata","x":510,"y":330,"w":380,"h":230,"l":"Test rows & evidence — test-data/","cc":"glide","cs":"artifact","ci":"ti-database","chips":[["fc-e2e-test-rows.csv — our suite",0,"111 rows already imported into Glide."],["fc-qa-test-rows.csv — teammate's suite",0,"An independent 111-row set to import."],["api-behaviour-report.html",0,"The 56-scenario verified reference."],["e2e-results.json — captured evidence",0,"Every request/response from the last live run."]]},{"id":"gdocs","x":930,"y":400,"w":470,"h":120,"l":"Read me","cc":"doc","cs":"document","ci":"ti-book","chips":[["README.md",0,"Architecture, the lifecycle, all 9 endpoints, the Glide column map, and how to run."]]}],"edges":[]}},"tops":{"how":"A pharmacy or BeWell calls in → the Bouncer checks the key and routes by voucher code → that voucher's own till runs the checks one-at-a-time → Glide is read (SQL) and written (cheap PATCH, or Function-API clear).","data":"Glide is the durable source of truth. The edge keeps only tiny, self-wiping notes — nothing important ever lives only on Cloudflare.","code":"One Worker file holds the whole API; everything else is tests, test-data generators, live checks, config and docs."},"steps":[null,{"nodes":["client_pharmacy","client_bewell"],"groups":[],"edges":[],"cap":"1 — Someone calls in: a pharmacy scanning a code to redeem, or BeWell booking or cancelling a slot."},{"nodes":["worker"],"groups":[],"edges":[["client_pharmacy","worker"],["client_bewell","worker"]],"cap":"2 — The Bouncer (Edge Worker) is the only public door. It checks the request is a POST with a Bearer key."},{"nodes":["worker","kv"],"groups":[],"edges":[["worker","kv"]],"cap":"3 — The key is checked against the guest list (KV) in milliseconds. No key, no entry."},{"nodes":["worker"],"groups":[],"edges":[],"cap":"4 — The code is trimmed + lowercased, field names are normalised, and the path is matched to one of 9 routes."},{"nodes":["worker","cashier"],"groups":[],"edges":[["worker","cashier"]],"cap":"5 — The request is handed to THIS voucher's own till (idFromName) — one till per code, so scans of the same code queue up instead of racing."},{"nodes":["cashier","do_mem"],"groups":[],"edges":[["cashier","do_mem"]],"cap":"6 — The till checks its sticky notes first: already spent? already reserved? A double-scan dies here in ~2ms."},{"nodes":["cashier","glide_fn","glide"],"groups":[],"edges":[["cashier","glide_fn"],["glide_fn","glide"]],"cap":"7 — It reads the voucher from Glide by SQL (the Function API) to run the real checks: activated, redeemed, in-season, reserved."},{"nodes":["cashier","glide_rest","glide"],"groups":[],"edges":[["cashier","glide_rest"],["glide_rest","glide"]],"cap":"8 — On reserve or redeem it writes back through the cheap V2 REST API (a single fast PATCH)."},{"nodes":["cashier","glide_fn","glide"],"groups":[],"edges":[["cashier","glide_fn"],["glide_fn","glide"]],"cap":"9 — On release it CLEARS the reservation via the Function API — the only one that can empty a cell — and the alarm cleans up."}]};
+/* MODEL-END */
+(function(){
+var C=MODEL.colors,CAT=MODEL.cat,N=MODEL.nodes,VIEWS=MODEL.views,STEPS=MODEL.steps,TOPS=MODEL.tops,WV=MODEL.walkthroughView,TOTAL=STEPS.length-1;
+function rgba(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')';}
+var W=document.getElementById('bp-world'),SVG=document.getElementById('bp-edges'),CV=document.getElementById('bp-canvas'),BP=document.getElementById('bp');
+var ZON=document.getElementById('bp-zones'),GRP=document.getElementById('bp-groups');
+var NH=60,NW=184,view=MODEL.tabs[0].v,step=0,zoom=1,panX=0,panY=0,nodes={},timer=null;
+document.getElementById('bp-titlel').textContent=MODEL.title||'';
+var tabsEl=document.getElementById('bp-tabs');
+MODEL.tabs.forEach(function(tb){var b=document.createElement('button');b.className='bp-tab'+(tb.v===view?' on':'');b.dataset.v=tb.v;b.innerHTML='<i class="ti '+tb.icon+'" aria-hidden="true"></i>'+tb.label;b.addEventListener('click',function(){stopTimer();view=tb.v;render();});tabsEl.appendChild(b);});
+Object.keys(N).forEach(function(id){
+ var n=N[id],el=document.createElement('div');el.className='node';el.style.display='none';el.style.borderLeftColor=C[n.c];if(n.c==='planned')el.classList.add('pl');
+ el.innerHTML='<div class="n-ic" style="background:'+rgba(C[n.c],.16)+';color:'+C[n.c]+'"><i class="ti '+n.i+'"></i></div><div><div class="n-l">'+n.h+'</div><div class="n-s">'+n.t+'</div></div>';
+ el.addEventListener('mousedown',function(e){e.stopPropagation();});
+ el.addEventListener('click',function(e){e.stopPropagation();BP.querySelectorAll('.node').forEach(function(x){x.classList.remove('sel');});el.classList.add('sel');openDetail({h:n.h,sub:CAT[n.c]+' - '+n.t,c:n.c,i:n.i,d:n.d,f:n.f});});
+ W.appendChild(el);nodes[id]=el;
+});
+function cen(p){return [p[0]+NW/2,p[1]+NH/2];}
+function path(a,b,o){var ca=cen(a),cb=cen(b);if(o==='v'){var k=Math.max(40,Math.abs(cb[1]-ca[1])*0.45);return 'M'+ca[0]+','+ca[1]+' C'+ca[0]+','+(ca[1]+k)+' '+cb[0]+','+(cb[1]-k)+' '+cb[0]+','+cb[1];}var k2=Math.max(45,Math.abs(cb[0]-ca[0])*0.42);return 'M'+ca[0]+','+ca[1]+' C'+(ca[0]+k2)+','+ca[1]+' '+(cb[0]-k2)+','+cb[1]+' '+cb[0]+','+cb[1];}
+function drawEdges(list,bright){SVG.innerHTML='';var P=VIEWS[view].nodes,o=VIEWS[view].orient,ns='http://www.w3.org/2000/svg';
+ list.forEach(function(e){var a=P[e[0]],b=P[e[1]];if(!a||!b)return;var pl=N[e[0]].c==='planned'||N[e[1]].c==='planned';var d=path(a,b,o);
+  var pa=document.createElementNS(ns,'path');pa.setAttribute('d',d);pa.setAttribute('fill','none');pa.setAttribute('class','edge '+(pl?'pl':'flow')+(bright&&!pl?' hot':''));SVG.appendChild(pa);
+  if(bright&&!pl){var c=document.createElementNS(ns,'circle');c.setAttribute('r','5');c.setAttribute('class','pulse');var m=document.createElementNS(ns,'animateMotion');m.setAttribute('dur','1.8s');m.setAttribute('repeatCount','indefinite');m.setAttribute('path',d);c.appendChild(m);SVG.appendChild(c);}});}
+function render(){var v=VIEWS[view];
+ BP.querySelectorAll('.bp-tab').forEach(function(t){t.classList.toggle('on',t.dataset.v===view);});
+ ZON.innerHTML='';GRP.innerHTML='';
+ (v.zones||[]).forEach(function(z){var el=document.createElement('div');el.className='zone';el.style.left=z.x+'px';el.style.top=z.y+'px';el.style.width=z.w+'px';el.style.height=z.h+'px';el.innerHTML='<div class="zone-l">'+z.l+'</div>';ZON.appendChild(el);});
+ (v.groups||[]).forEach(function(g){var el=document.createElement('div');el.className='grp';el.dataset.gid=g.id;el.style.left=g.x+'px';el.style.top=g.y+'px';el.style.width=g.w+'px';el.style.height=g.h+'px';
+  var lab=document.createElement('div');lab.className='grp-l';lab.textContent=g.l;el.appendChild(lab);
+  var wrap=document.createElement('div');wrap.className='grp-w';
+  g.chips.forEach(function(c){var ch=document.createElement('div');ch.className='chip'+(c[1]?' pl':'');ch.style.borderLeftColor=c[1]?C.planned:C[g.cc];ch.textContent=c[0];
+   ch.addEventListener('mousedown',function(e){e.stopPropagation();});
+   ch.addEventListener('click',function(e){e.stopPropagation();BP.querySelectorAll('.node').forEach(function(x){x.classList.remove('sel');});openDetail({h:c[0],sub:(c[1]?'Coming soon - ':'')+g.cs,c:c[1]?'planned':g.cc,i:c[1]?'ti-clock':g.ci,d:c[2]||'',f:''});});
+   wrap.appendChild(ch);});
+  el.appendChild(wrap);GRP.appendChild(el);});
+ Object.keys(nodes).forEach(function(id){var el=nodes[id],p=v.nodes[id];if(p){el.style.display='flex';el.style.left=p[0]+'px';el.style.top=p[1]+'px';}else{el.style.display='none';}});
+ document.getElementById('bp-top').textContent=TOPS[view]||'';
+ document.getElementById('bp-wt').style.display=view===WV?'flex':'none';
+ step=0;applyStep();fit();
+}
+function applyStep(){var k=step,hot=[],hotG=[];
+ if(view===WV&&k>0){hot=STEPS[k].nodes||[];hotG=STEPS[k].groups||[];}
+ Object.keys(nodes).forEach(function(id){var el=nodes[id];el.classList.remove('dim','hot');if(view===WV&&k>0&&VIEWS[WV].nodes[id]){el.classList.add(hot.indexOf(id)>=0?'hot':'dim');}});
+ document.querySelectorAll('.grp').forEach(function(g){g.classList.remove('dim','hot');if(view===WV&&k>0){g.classList.add(hotG.indexOf(g.dataset.gid)>=0?'hot':'dim');}});
+ document.querySelectorAll('.zone').forEach(function(z){z.classList.toggle('dim',view===WV&&k>0);});
+ if(view===WV&&k>0)drawEdges(STEPS[k].edges||[],true);else drawEdges(VIEWS[view].edges||[],false);
+ if(view===WV)updateWt();
+}
+function updateWt(){var idle=step===0;
+ document.getElementById('wt-play').style.display=idle?'flex':'none';
+ ['wt-prev','wt-cap','wt-next','wt-n','wt-close'].forEach(function(id){document.getElementById(id).style.display=idle?'none':(id==='wt-cap'||id==='wt-n'?'block':'flex');});
+ if(!idle){document.getElementById('wt-cap').textContent=STEPS[step].cap;document.getElementById('wt-n').textContent=step+' / '+TOTAL;document.getElementById('wt-prev').disabled=step<=1;document.getElementById('wt-next').disabled=step>=TOTAL;}
+}
+function bounds(){var v=VIEWS[view],xs=[],ys=[],xe=[],ye=[];
+ (v.zones||[]).forEach(function(z){xs.push(z.x);ys.push(z.y);xe.push(z.x+z.w);ye.push(z.y+z.h);});
+ (v.groups||[]).forEach(function(g){xs.push(g.x);ys.push(g.y);xe.push(g.x+g.w);ye.push(g.y+g.h);});
+ Object.keys(v.nodes).forEach(function(id){var p=v.nodes[id];xs.push(p[0]);ys.push(p[1]);xe.push(p[0]+NW);ye.push(p[1]+NH);});
+ return [Math.min.apply(0,xs),Math.min.apply(0,ys),Math.max.apply(0,xe),Math.max.apply(0,ye)];
+}
+function apply(){W.style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')';}
+function fit(){var b=bounds(),bw=b[2]-b[0],bh=b[3]-b[1],cw=CV.clientWidth,ch=CV.clientHeight;zoom=Math.max(.3,Math.min(1.3,Math.min((cw-100)/bw,(ch-130)/bh)));panX=(cw-bw*zoom)/2-b[0]*zoom;panY=(ch-bh*zoom)/2-b[1]*zoom+8;apply();}
+function openDetail(o){var di=document.getElementById('bp-di');di.innerHTML='<i class="ti '+o.i+'"></i>';di.style.background=rgba(C[o.c],.16);di.style.color=C[o.c];
+ document.getElementById('bp-dt').textContent=o.h;document.getElementById('bp-dsub').textContent=o.sub;
+ document.getElementById('bp-dd').textContent=o.d;var df=document.getElementById('bp-dfile');df.textContent=o.f;df.style.display=o.f?'block':'none';
+ document.getElementById('bp-detail').classList.add('on');}
+document.getElementById('bp-dx').addEventListener('click',function(){document.getElementById('bp-detail').classList.remove('on');BP.querySelectorAll('.node').forEach(function(x){x.classList.remove('sel');});});
+function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+document.getElementById('bp-fit').addEventListener('click',fit);
+document.getElementById('bp-in').addEventListener('click',function(){zoom=Math.min(2,zoom*1.2);apply();});
+document.getElementById('bp-out').addEventListener('click',function(){zoom=Math.max(.25,zoom/1.2);apply();});
+document.getElementById('wt-play').addEventListener('click',function(){step=1;applyStep();timer=setInterval(function(){if(step>=TOTAL){stopTimer();}else{step++;applyStep();}},5200);});
+document.getElementById('wt-next').addEventListener('click',function(){stopTimer();if(step<TOTAL){step++;applyStep();}});
+document.getElementById('wt-prev').addEventListener('click',function(){stopTimer();if(step>1){step--;applyStep();}});
+document.getElementById('wt-close').addEventListener('click',function(){stopTimer();step=0;applyStep();});
+var dragging=false,sx,sy,spx,spy;
+CV.addEventListener('mousedown',function(e){dragging=true;sx=e.clientX;sy=e.clientY;spx=panX;spy=panY;CV.classList.add('drag');});
+window.addEventListener('mousemove',function(e){if(!dragging)return;panX=spx+(e.clientX-sx);panY=spy+(e.clientY-sy);apply();});
+window.addEventListener('mouseup',function(){dragging=false;CV.classList.remove('drag');});
+CV.addEventListener('wheel',function(e){e.preventDefault();var r=CV.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;var wx=(mx-panX)/zoom,wy=(my-panY)/zoom;var nz=Math.max(.25,Math.min(2,zoom*(e.deltaY<0?1.12:0.89)));panX=mx-wx*nz;panY=my-wy*nz;zoom=nz;apply();},{passive:false});
+window.addEventListener('resize',fit);
+var lg=document.getElementById('bp-legend');MODEL.legend.forEach(function(k){var s=document.createElement('span');s.className='lg';s.innerHTML='<i style="background:'+C[k]+'"></i>'+CAT[k];lg.appendChild(s);});
+render();
+})();
+</script>
+</body>
+</html>

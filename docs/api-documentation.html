@@ -1,0 +1,441 @@
+<title>FC2Y Redemption API — Documentation</title>
+<!-- FC2Y Redemption API — full documentation. Self-contained, theme-aware, printable. -->
+<style>
+  :root{
+    --bg:#F7FAF9; --surface:#FFFFFF; --surface-2:#F0F5F3; --code-bg:#0E1A18; --code-text:#D7E6E1;
+    --ink:#12201C; --ink-2:#46584F; --ink-3:#7A8B82;
+    --line:#E2EAE6; --line-2:#CBD8D2;
+    --brand:#0E8C74; --brand-2:#0A6B58; --brand-soft:#E1F1EC;
+    --ok:#1B8E52; --ok-soft:#E4F3EA; --warn:#9A6410; --warn-soft:#FAEFDD; --err:#B23A32; --err-soft:#FAE8E6;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --maxw:1180px;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0D1412; --surface:#141D1B; --surface-2:#1B2725; --code-bg:#0A100F; --code-text:#CFE3DD;
+    --ink:#E9F1EE; --ink-2:#A9B8B2; --ink-3:#74857E;
+    --line:#25332F; --line-2:#374a44;
+    --brand:#3FC7A8; --brand-2:#5FD4B9; --brand-soft:#123029;
+    --ok:#54C98A; --ok-soft:#0F2A1C; --warn:#E3A857; --warn-soft:#2E2410; --err:#EC8078; --err-soft:#2E1614;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0D1412; --surface:#141D1B; --surface-2:#1B2725; --code-bg:#0A100F; --code-text:#CFE3DD;
+    --ink:#E9F1EE; --ink-2:#A9B8B2; --ink-3:#74857E;
+    --line:#25332F; --line-2:#374a44;
+    --brand:#3FC7A8; --brand-2:#5FD4B9; --brand-soft:#123029;
+    --ok:#54C98A; --ok-soft:#0F2A1C; --warn:#E3A857; --warn-soft:#2E2410; --err:#EC8078; --err-soft:#2E1614;
+  }
+  :root[data-theme="light"]{
+    --bg:#F7FAF9; --surface:#FFFFFF; --surface-2:#F0F5F3; --code-bg:#0E1A18; --code-text:#D7E6E1;
+    --ink:#12201C; --ink-2:#46584F; --ink-3:#7A8B82;
+    --line:#E2EAE6; --line-2:#CBD8D2;
+    --brand:#0E8C74; --brand-2:#0A6B58; --brand-soft:#E1F1EC;
+    --ok:#1B8E52; --ok-soft:#E4F3EA; --warn:#9A6410; --warn-soft:#FAEFDD; --err:#B23A32; --err-soft:#FAE8E6;
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--brand-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.9em}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px;display:grid;grid-template-columns:236px 1fr;gap:44px}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr;gap:0}.toc{display:none}}
+
+  /* hero */
+  header.hero{background:var(--brand);color:#fff;padding:52px 0 44px}
+  header.hero .in{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+  .kick{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.82;margin:0 0 12px}
+  header.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 12px;font-weight:700;letter-spacing:-.015em}
+  header.hero p{font-size:18px;max-width:60ch;margin:0;opacity:.94}
+  .pill-url{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:7px 15px;font-family:var(--mono);font-size:13px}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:#7CF0C4;box-shadow:0 0 0 4px rgba(124,240,196,.28)}
+
+  /* toc */
+  .toc{position:sticky;top:0;align-self:start;padding:36px 0;max-height:100vh;overflow:auto}
+  .toc h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+  .toc a{display:block;color:var(--ink-2);padding:5px 0;font-size:14px}
+  .toc a:hover{color:var(--brand-2);text-decoration:none}
+  .toc .grp{margin-bottom:18px}
+
+  main{padding:44px 0 96px;min-width:0}
+  section{scroll-margin-top:20px;margin-bottom:52px}
+  h2{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:center;gap:11px}
+  h2 .em{font-size:24px}
+  .lead{color:var(--ink-2);font-size:16.5px;margin:0 0 22px;max-width:68ch}
+  h3{font-size:18px;font-weight:600;margin:30px 0 10px}
+  p{max-width:68ch}
+
+  .note{border-left:3px solid var(--brand);background:var(--brand-soft);padding:13px 16px;border-radius:0 8px 8px 0;margin:18px 0;font-size:15px}
+  .note.warn{border-color:var(--warn);background:var(--warn-soft)}
+  .note b{color:var(--ink)}
+
+  /* lifecycle */
+  .life{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:18px 0;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+  .lstate{font-weight:600;font-size:14px;padding:8px 14px;border-radius:999px;white-space:nowrap}
+  .s-avail{background:var(--surface-2);color:var(--ink-2)}
+  .s-act{background:#E6F0FB;color:#0C447C}.s-res{background:var(--warn-soft);color:var(--warn)}.s-red{background:var(--ok-soft);color:var(--ok)}
+  .larr{color:var(--ink-3);font-family:var(--mono)}
+  @media (prefers-color-scheme:dark){.s-act{background:#12314f;color:#9cc6f2}}
+
+  /* code */
+  .code{position:relative;background:var(--code-bg);border-radius:12px;margin:14px 0;overflow:hidden}
+  .code pre{margin:0;padding:16px 18px;overflow-x:auto}
+  .code code{color:var(--code-text);font-size:13px;line-height:1.6;white-space:pre}
+  .code .copy{position:absolute;top:9px;right:9px;background:rgba(255,255,255,.1);color:#cfe3dd;border:1px solid rgba(255,255,255,.16);border-radius:6px;font-family:var(--mono);font-size:11px;padding:4px 9px;cursor:pointer}
+  .code .copy:hover{background:rgba(255,255,255,.18)}
+  .tok-key{color:#8fd8c4}.tok-str{color:#e6c07b}.tok-verb{color:#7fb3ff;font-weight:600}.tok-com{color:#6b8079}
+
+  /* endpoint cards */
+  .ep{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:20px 22px;margin:16px 0}
+  .ep-h{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:6px}
+  .verb{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;background:var(--brand);color:#fff;padding:4px 9px;border-radius:6px}
+  .path{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--ink)}
+  .req{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto}
+  .ep p{margin:6px 0}
+  .ep h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);margin:16px 0 6px;font-family:var(--mono)}
+
+  /* tables */
+  .tbl{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  .tbl th{text-align:left;font-weight:600;color:var(--ink-2);padding:9px 10px;border-bottom:2px solid var(--line-2);font-size:12.5px}
+  .tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .tbl td code{color:var(--ink)}
+  .tbl-wrap{overflow-x:auto}
+  .sc{font-family:var(--mono);font-weight:700;font-size:12px;padding:2px 8px;border-radius:6px;white-space:nowrap}
+  .sc-2{background:var(--ok-soft);color:var(--ok)}.sc-4{background:var(--warn-soft);color:var(--warn)}.sc-5{background:var(--err-soft);color:var(--err)}
+
+  .foot{border-top:1px solid var(--line);padding:22px 0;color:var(--ink-3);font-size:13.5px;max-width:var(--maxw);margin:0 auto}
+  .foot .in{padding:0 24px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+</style>
+
+<h2 class="sr-only">Flu Clinic 2 You Redemption API documentation</h2>
+
+<header class="hero">
+  <div class="in">
+    <p class="kick">🏥 Flu Clinic 2 You · Redemption API</p>
+    <h1>The API documentation</h1>
+    <p>Everything you need to validate, reserve, and redeem flu-vaccine vouchers in real time — written so a developer, a pharmacist, or an AI agent can all follow it.</p>
+    <div class="pill-url"><span class="live-dot"></span>https://flu-clinic.swift-struck.workers.dev</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Contents">
+    <div class="grp">
+      <h4>Start here</h4>
+      <a href="#overview">👋 Overview</a>
+      <a href="#lifecycle">🎟️ Voucher lifecycle</a>
+      <a href="#auth">🔐 Authentication</a>
+      <a href="#calling">📮 How to call it</a>
+    </div>
+    <div class="grp">
+      <h4>Endpoints</h4>
+      <a href="#redeem">⚡ /redeem</a>
+      <a href="#validate">🔎 /validate</a>
+      <a href="#reserve">📅 /reserve</a>
+      <a href="#release">♻️ /release</a>
+      <a href="#helpers">🧩 Read-only checks</a>
+    </div>
+    <div class="grp">
+      <h4>Reference</h4>
+      <a href="#lock">🔒 The ODS lock</a>
+      <a href="#success">✅ Success codes</a>
+      <a href="#errors">🛑 Error codes</a>
+      <a href="#cheat">📋 Cheat sheet</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="overview">
+      <h2><span class="em">👋</span> Overview</h2>
+      <p class="lead">The FC2Y API turns a voucher code into a real-time yes/no decision, and manages optional pharmacy bookings. Every call is a <code>POST</code> with a JSON body and a Bearer key. Responses come back in under two seconds.</p>
+      <p>There are two kinds of caller:</p>
+      <table class="tbl"><tbody>
+        <tr><td>🏥 <b>Pharmacies</b></td><td>Scan or type a code and call <code>/redeem</code>. Walk-ins never need a booking.</td></tr>
+        <tr><td>📅 <b>Booking portals</b> (e.g. BeWell)</td><td>Use <code>/validate</code>, <code>/reserve</code> and <code>/release</code> to hold a voucher for an appointment.</td></tr>
+      </tbody></table>
+      <div class="note">🧠 <b>One idea to remember:</b> a <b>reservation is optional</b>. A voucher never has to be reserved to be redeemed. Reserving only adds a lock so that, while a voucher is held for a booking, no <em>other</em> pharmacy can spend it.</div>
+    </section>
+
+    <section id="lifecycle">
+      <h2><span class="em">🎟️</span> The voucher lifecycle</h2>
+      <p class="lead">Every voucher moves through these states. Reservation is the optional middle step.</p>
+      <div class="life">
+        <span class="lstate s-avail">Available</span><span class="larr">→</span>
+        <span class="lstate s-act">Activated</span><span class="larr">→</span>
+        <span class="lstate s-res">Reserved</span><span class="larr">→</span>
+        <span class="lstate s-red">Redeemed</span>
+        <span class="larr" style="margin-left:8px">↺ Reserved → Activated via <b>/release</b> or auto-release</span>
+      </div>
+      <table class="tbl"><tbody>
+        <tr><td><b>Available</b></td><td>Bought by a company, not yet claimed by anyone.</td></tr>
+        <tr><td><b>Activated</b></td><td>The patient claimed it online. Now it can be used.</td></tr>
+        <tr><td><b>Reserved</b> <em>(optional)</em></td><td>A booking portal is holding it for one pharmacy + appointment. Only that pharmacy may redeem it.</td></tr>
+        <tr><td><b>Redeemed</b></td><td>The jab was given. Final — it can never be reused, re-booked, or reversed.</td></tr>
+      </table>
+    </section>
+
+    <section id="auth">
+      <h2><span class="em">🔐</span> Authentication</h2>
+      <p class="lead">Every request carries a Bearer API key — one per provider group. No key, no entry.</p>
+      <div class="code"><button class="copy">Copy</button><pre><code><span class="tok-key">Authorization:</span> Bearer YOUR_API_KEY
+<span class="tok-key">Content-Type:</span> application/json</code></pre></div>
+      <div class="note warn">🔑 Keys are checked against a fast list at the edge. If a key is ever compromised, the team removes it instantly — there's no self-service rotation by design. A missing or unknown key returns <span class="sc sc-4">401</span>.</div>
+    </section>
+
+    <section id="calling">
+      <h2><span class="em">📮</span> How to call it</h2>
+      <p class="lead">All endpoints share the same shape: <code>POST</code>, JSON body, Bearer key. Here's the simplest possible call — checking a voucher exists.</p>
+      <div class="code"><button class="copy">Copy</button><pre><code><span class="tok-verb">curl</span> -X POST https://flu-clinic.swift-struck.workers.dev/voucher_exists \
+  -H <span class="tok-str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="tok-str">"Content-Type: application/json"</span> \
+  -d <span class="tok-str">'{"voucher_code": "fc26-abcd-1234", "pharmacy_code": "TUL218"}'</span></code></pre></div>
+
+      <h3>✍️ Field names — both vocabularies work</h3>
+      <p>Pharmacies and booking portals name things differently. The API accepts either, so nobody has to change:</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>What it is</th><th>Accepted names</th></tr></thead>
+        <tbody>
+          <tr><td>The voucher code</td><td><code>voucher_code</code> · <code>redemption_code</code> · <code>code</code></td></tr>
+          <tr><td>The pharmacy (ODS) code</td><td><code>pharmacy_code</code> · <code>odsCode</code></td></tr>
+          <tr><td>Reservation id</td><td><code>reservationId</code> · <code>reservation_id</code></td></tr>
+          <tr><td>Appointment date/time</td><td><code>appointmentDate</code> · <code>appointment_date</code></td></tr>
+          <tr><td>Appointment id</td><td><code>appointmentUuid</code> · <code>appointment_uuid</code></td></tr>
+        </tbody>
+      </table></div>
+      <div class="note">🧼 <b>Messy input is fine.</b> Voucher codes are automatically trimmed and lowercased; pharmacy codes are trimmed and uppercased. You don't need to clean up casing or spaces on your side — <code>"  FC26-AbCd-1234 "</code> finds the same voucher as <code>fc26-abcd-1234</code>.</div>
+    </section>
+
+    <section id="redeem">
+      <h2><span class="em">⚡</span> Redeem a voucher</h2>
+      <p class="lead">The main event: validate a voucher completely, then permanently mark it Redeemed. This is a one-way action.</p>
+      <div class="ep">
+        <div class="ep-h"><span class="verb">POST</span><span class="path">/redeem</span><span class="req">requires: voucher_code · pharmacy_code</span></div>
+        <p>Runs five gates <b>in order</b> — and, importantly, the reservation check comes <b>last</b>. If the voucher isn't reserved, it's an ordinary walk-in and sails straight through.</p>
+        <h4>The gate order</h4>
+        <div class="tbl-wrap"><table class="tbl">
+          <tbody>
+          <tr><td>1️⃣ Exists</td><td>Is the code in Glide?</td><td><span class="sc sc-4">404</span> <code>voucher_not_found</code></td></tr>
+          <tr><td>2️⃣ Not spent</td><td>Fast local check — was it just redeemed?</td><td><span class="sc sc-4">409</span> <code>voucher_already_redeemed</code></td></tr>
+          <tr><td>3️⃣ Activated</td><td>Did the patient claim it?</td><td><span class="sc sc-4">400</span> <code>voucher_not_activated</code></td></tr>
+          <tr><td>4️⃣ Not redeemed</td><td>Confirmed against Glide.</td><td><span class="sc sc-4">409</span> <code>voucher_already_redeemed</code></td></tr>
+          <tr><td>5️⃣ In season</td><td>Is today within the season window?</td><td><span class="sc sc-4">403</span> <code>voucher_expired</code> / <code>voucher_not_yet_valid</code></td></tr>
+          <tr><td>🔒 Reservation lock <em>(last)</em></td><td>If reserved, does your ODS match?</td><td><span class="sc sc-4">403</span> <code>voucher_reserved_for_another_pharmacy</code></td></tr>
+          </tbody>
+        </table></div>
+        <h4>Request</h4>
+        <div class="code"><button class="copy">Copy</button><pre><code><span class="tok-verb">curl</span> -X POST https://flu-clinic.swift-struck.workers.dev/redeem \
+  -H <span class="tok-str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="tok-str">"Content-Type: application/json"</span> \
+  -d <span class="tok-str">'{"voucher_code": "fc26-abcd-1234", "pharmacy_code": "TUL218"}'</span></code></pre></div>
+        <h4>✅ Success — 200</h4>
+        <div class="code"><button class="copy">Copy</button><pre><code>{
+  <span class="tok-key">"status"</span>: <span class="tok-str">"success"</span>,
+  <span class="tok-key">"code"</span>: 200,
+  <span class="tok-key">"message"</span>: <span class="tok-str">"voucher_successfully_redeemed"</span>,
+  <span class="tok-key">"data"</span>: { <span class="tok-key">"redeemed_at"</span>: <span class="tok-str">"2026-10-15T14:30:00.000Z"</span> }
+}</code></pre></div>
+      </div>
+    </section>
+
+    <section id="validate">
+      <h2><span class="em">🔎</span> Validate (read-only)</h2>
+      <p class="lead">Check a voucher's full eligibility <em>and</em> its reservation status in one call, without changing anything. Perfect for a "green tick" before a pharmacist commits.</p>
+      <div class="ep">
+        <div class="ep-h"><span class="verb">POST</span><span class="path">/validate</span><span class="req">requires: voucher_code</span></div>
+        <p>Runs the same checks as a redemption (exists → activated → not-redeemed → in-season) and reports whether it's reserved — but never locks or spends it.</p>
+        <div class="code"><button class="copy">Copy</button><pre><code><span class="tok-verb">curl</span> -X POST https://flu-clinic.swift-struck.workers.dev/validate \
+  -H <span class="tok-str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="tok-str">"Content-Type: application/json"</span> \
+  -d <span class="tok-str">'{"redemption_code": "fc26-abcd-1234"}'</span></code></pre></div>
+        <h4>✅ Success — 200</h4>
+        <div class="code"><button class="copy">Copy</button><pre><code>{
+  <span class="tok-key">"status"</span>: <span class="tok-str">"success"</span>,
+  <span class="tok-key">"message"</span>: <span class="tok-str">"voucher_is_eligible"</span>,
+  <span class="tok-key">"data"</span>: {
+    <span class="tok-key">"activated"</span>: true, <span class="tok-key">"redeemed"</span>: false, <span class="tok-key">"reserved"</span>: false,
+    <span class="tok-key">"reservationId"</span>: null, <span class="tok-key">"reservedOdsCode"</span>: null, <span class="tok-key">"reservedUntil"</span>: null,
+    <span class="tok-key">"active_from"</span>: <span class="tok-str">"2026-09-01T00:00:00.000Z"</span>,
+    <span class="tok-key">"expires_after"</span>: <span class="tok-str">"2027-03-31T23:59:59.000Z"</span>
+  }
+}</code></pre></div>
+      </div>
+    </section>
+
+    <section id="reserve">
+      <h2><span class="em">📅</span> Reserve a booking</h2>
+      <p class="lead">Hold a voucher for one pharmacy and appointment. It moves Activated → Reserved and comes back with a <code>reservationId</code> (store it) and a <code>reservedUntil</code> deadline.</p>
+      <div class="ep">
+        <div class="ep-h"><span class="verb">POST</span><span class="path">/reserve</span><span class="req">requires: code · odsCode · appointmentDate</span></div>
+        <p>Every gate that guards a redemption also guards a reservation: you can't reserve a voucher that's unknown, unactivated, already redeemed, out of season, or already held by a different booking.</p>
+        <div class="code"><button class="copy">Copy</button><pre><code><span class="tok-verb">curl</span> -X POST https://flu-clinic.swift-struck.workers.dev/reserve \
+  -H <span class="tok-str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="tok-str">"Content-Type: application/json"</span> \
+  -d <span class="tok-str">'{
+    "redemption_code": "fc26-abcd-1234",
+    "odsCode": "TUL218",
+    "service": "Flu vaccination",
+    "appointmentDate": "2026-09-10T10:00:00.000Z",
+    "appointmentUuid": "appt-abc-123"
+  }'</span></code></pre></div>
+        <h4>✅ Success — 200</h4>
+        <div class="code"><button class="copy">Copy</button><pre><code>{
+  <span class="tok-key">"status"</span>: <span class="tok-str">"success"</span>,
+  <span class="tok-key">"code"</span>: 200,
+  <span class="tok-key">"message"</span>: <span class="tok-str">"voucher_successfully_reserved"</span>,
+  <span class="tok-key">"data"</span>: {
+    <span class="tok-key">"reservationId"</span>: <span class="tok-str">"a86cf84f-5362-4a57-b407-fe87ac055b78"</span>,
+    <span class="tok-key">"reservedUntil"</span>: <span class="tok-str">"2026-09-10T12:00:00.000Z"</span>,
+    <span class="tok-key">"odsCode"</span>: <span class="tok-str">"TUL218"</span>,
+    <span class="tok-key">"appointmentDate"</span>: <span class="tok-str">"2026-09-10T10:00:00.000Z"</span>
+  }
+}</code></pre></div>
+        <div class="note">♻️ <b>Reschedule = same endpoint.</b> Call <code>/reserve</code> again with the existing <code>reservationId</code> and a new date — the booking moves in place, no duplicate is created. <br>⏱️ <b>Auto-release:</b> <code>reservedUntil</code> = appointment + 120 minutes. If nobody redeems by then, the voucher frees itself automatically, so a no-show never strands it.</div>
+      </div>
+    </section>
+
+    <section id="release">
+      <h2><span class="em">♻️</span> Release a booking</h2>
+      <p class="lead">Cancellation or did-not-attend. Reverts Reserved → Activated so the voucher goes straight back into circulation.</p>
+      <div class="ep">
+        <div class="ep-h"><span class="verb">POST</span><span class="path">/release</span><span class="req">requires: code · reservationId</span></div>
+        <p>Two guards: the voucher must <b>not</b> already be redeemed, and it must <b>actually be reserved</b> under the reservationId you send.</p>
+        <div class="code"><button class="copy">Copy</button><pre><code><span class="tok-verb">curl</span> -X POST https://flu-clinic.swift-struck.workers.dev/release \
+  -H <span class="tok-str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="tok-str">"Content-Type: application/json"</span> \
+  -d <span class="tok-str">'{
+    "code": "fc26-abcd-1234",
+    "odsCode": "TUL218",
+    "reservationId": "a86cf84f-5362-4a57-b407-fe87ac055b78"
+  }'</span></code></pre></div>
+        <h4>✅ Success — 200</h4>
+        <div class="code"><button class="copy">Copy</button><pre><code>{
+  <span class="tok-key">"status"</span>: <span class="tok-str">"success"</span>,
+  <span class="tok-key">"code"</span>: 200,
+  <span class="tok-key">"message"</span>: <span class="tok-str">"voucher_reservation_released"</span>,
+  <span class="tok-key">"data"</span>: { <span class="tok-key">"voucher_code"</span>: <span class="tok-str">"fc26-abcd-1234"</span>, <span class="tok-key">"reservationId"</span>: <span class="tok-str">"a86cf84f-..."</span> }
+}</code></pre></div>
+      </div>
+    </section>
+
+    <section id="helpers">
+      <h2><span class="em">🧩</span> Read-only checks</h2>
+      <p class="lead">Four lightweight single-purpose checks. Each takes <code>voucher_code</code> + <code>pharmacy_code</code> and changes nothing — handy for pre-validation in your UI.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Endpoint</th><th>Answers</th><th>✅ on success</th><th>🛑 on failure</th></tr></thead>
+        <tbody>
+          <tr><td><code>/voucher_exists</code></td><td>Does the code exist?</td><td><span class="sc sc-2">200</span> <code>voucher_exists</code></td><td><span class="sc sc-4">404</span> <code>voucher_not_found</code></td></tr>
+          <tr><td><code>/voucher_activated</code></td><td>Has the patient claimed it?</td><td><span class="sc sc-2">200</span> <code>voucher_is_activated</code></td><td><span class="sc sc-4">400</span> <code>voucher_not_activated</code></td></tr>
+          <tr><td><code>/is_redeemed</code></td><td>Is it still unused?</td><td><span class="sc sc-2">200</span> <code>voucher_is_available_for_use</code></td><td><span class="sc sc-4">409</span> <code>voucher_already_redeemed</code></td></tr>
+          <tr><td><code>/expiry_check</code></td><td>Is it in season?</td><td><span class="sc sc-2">200</span> <code>voucher_is_within_valid_season_dates</code></td><td><span class="sc sc-4">403</span> <code>voucher_expired</code> / <code>voucher_not_yet_valid</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="lock">
+      <h2><span class="em">🔒</span> The ODS lock, explained simply</h2>
+      <p class="lead">This is the fraud-stopper, and the whole reason reservations exist.</p>
+      <p>When a booking portal reserves a voucher, the API stamps that pharmacy's <b>ODS code</b> onto it. After that:</p>
+      <table class="tbl"><tbody>
+        <tr><td>✅ <b>The reserving pharmacy</b> redeems it</td><td>Works — the patient attended their booking.</td></tr>
+        <tr><td>🛑 <b>A different pharmacy</b> tries to redeem it</td><td>Blocked with <span class="sc sc-4">403</span> <code>voucher_reserved_for_another_pharmacy</code>. The voucher stays unspent.</td></tr>
+        <tr><td>🛑 <b>Reserved, but no ODS on record</b></td><td>Fail-closed: <span class="sc sc-4">403</span> <code>voucher_reservation_ods_missing</code> — nobody can spend a lock with no owner. Release it to free it.</td></tr>
+        <tr><td>✅ <b>Not reserved at all</b> (walk-in)</td><td>Redeems normally at any pharmacy — reservation is never required.</td></tr>
+      </tbody></table>
+    </section>
+
+    <section id="success">
+      <h2><span class="em">✅</span> Success responses</h2>
+      <p class="lead">Every success looks like this: <code>{ "status": "success", "message": "&lt;code&gt;", "data": {…} }</code></p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Code</th><th>Endpoint</th><th>message</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sc sc-2">200</span></td><td><code>/redeem</code></td><td><code>voucher_successfully_redeemed</code></td></tr>
+          <tr><td><span class="sc sc-2">200</span></td><td><code>/validate</code></td><td><code>voucher_is_eligible</code></td></tr>
+          <tr><td><span class="sc sc-2">200</span></td><td><code>/reserve</code></td><td><code>voucher_successfully_reserved</code></td></tr>
+          <tr><td><span class="sc sc-2">200</span></td><td><code>/release</code></td><td><code>voucher_reservation_released</code></td></tr>
+          <tr><td><span class="sc sc-2">200</span></td><td><code>/voucher_exists</code></td><td><code>voucher_exists</code></td></tr>
+          <tr><td><span class="sc sc-2">200</span></td><td><code>/voucher_activated</code></td><td><code>voucher_is_activated</code></td></tr>
+          <tr><td><span class="sc sc-2">200</span></td><td><code>/is_redeemed</code></td><td><code>voucher_is_available_for_use</code></td></tr>
+          <tr><td><span class="sc sc-2">200</span></td><td><code>/expiry_check</code></td><td><code>voucher_is_within_valid_season_dates</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="errors">
+      <h2><span class="em">🛑</span> Error codes</h2>
+      <p class="lead">Two shapes. Gateway errors are rejected before any database work; business-logic errors mean a real voucher rule was broken.</p>
+
+      <h3>🚧 Gateway errors — <code>{ "error": "&lt;code&gt;" }</code></h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Status</th><th>Code</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sc sc-4">405</span></td><td><code>method_not_allowed</code></td><td>Use POST, not GET.</td></tr>
+          <tr><td><span class="sc sc-4">401</span></td><td><code>missing_or_malformed_bearer_auth_header</code></td><td>No <code>Authorization: Bearer</code> header.</td></tr>
+          <tr><td><span class="sc sc-4">401</span></td><td><code>unauthorized_api_access_credential_token</code></td><td>The API key isn't recognised.</td></tr>
+          <tr><td><span class="sc sc-4">404</span></td><td><code>requested_api_endpoint_resource_not_found</code></td><td>Unknown URL path (check the spelling).</td></tr>
+          <tr><td><span class="sc sc-4">422</span></td><td><code>missing_required_voucher_code_or_pharmacy_code_parameters</code></td><td>A helper/redeem call is missing code or pharmacy.</td></tr>
+          <tr><td><span class="sc sc-4">422</span></td><td><code>missing_required_voucher_code_parameter</code></td><td><code>/validate</code> needs a code.</td></tr>
+          <tr><td><span class="sc sc-4">422</span></td><td><code>missing_required_reserve_parameters</code></td><td><code>/reserve</code> needs code + ODS + appointment date.</td></tr>
+          <tr><td><span class="sc sc-4">422</span></td><td><code>missing_required_release_parameters</code></td><td><code>/release</code> needs code + reservationId.</td></tr>
+          <tr><td><span class="sc sc-4">422</span></td><td><code>invalid_appointment_date</code></td><td>The appointment date couldn't be read.</td></tr>
+          <tr><td><span class="sc sc-5">500</span></td><td><code>global_edge_network_router_timeout</code></td><td>Something upstream failed — safe to retry.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>📋 Business-logic errors — <code>{ "error": "business_logic_violation", "details": "&lt;code&gt;" }</code></h3>
+      <p>A <span class="sc sc-4">403</span> season error also includes <code>active_from</code> and <code>expires_after</code> so you can show the valid dates.</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Status</th><th>details</th><th>What it means / what to do</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sc sc-4">404</span></td><td><code>voucher_not_found</code></td><td>Code isn't in the system — check for typos.</td></tr>
+          <tr><td><span class="sc sc-4">400</span></td><td><code>voucher_not_activated</code></td><td>Patient must claim it on the FC2Y portal first.</td></tr>
+          <tr><td><span class="sc sc-4">409</span></td><td><code>voucher_already_redeemed</code></td><td>Already used — also blocks reserve & release.</td></tr>
+          <tr><td><span class="sc sc-4">403</span></td><td><code>voucher_not_yet_valid</code></td><td>The season hasn't opened yet.</td></tr>
+          <tr><td><span class="sc sc-4">403</span></td><td><code>voucher_expired</code></td><td>The season has closed.</td></tr>
+          <tr><td><span class="sc sc-4">403</span></td><td><code>voucher_reserved_for_another_pharmacy</code></td><td>Held by a different branch — they must release it first.</td></tr>
+          <tr><td><span class="sc sc-4">403</span></td><td><code>voucher_reservation_ods_missing</code></td><td>Held with no owner on record — release it to free it.</td></tr>
+          <tr><td><span class="sc sc-4">409</span></td><td><code>voucher_already_reserved</code></td><td>Another booking already holds it.</td></tr>
+          <tr><td><span class="sc sc-4">404</span></td><td><code>reservation_not_found</code></td><td>Nothing to release — it isn't reserved.</td></tr>
+          <tr><td><span class="sc sc-4">409</span></td><td><code>reservation_mismatch</code></td><td>Wrong reservationId for this voucher.</td></tr>
+          <tr><td><span class="sc sc-5">500</span></td><td><code>internal_durable_object_server_crash</code></td><td>Upstream failure — retry in ~30s.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="cheat">
+      <h2><span class="em">📋</span> Cheat sheet</h2>
+      <p class="lead">All eight public endpoints at a glance. Base URL: <code>https://flu-clinic.swift-struck.workers.dev</code></p>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Endpoint</th><th>Does</th><th>Needs</th><th>Writes?</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /redeem</code></td><td>Spend a voucher</td><td>code · pharmacy</td><td>✅</td></tr>
+          <tr><td><code>POST /validate</code></td><td>Check eligibility + reservation</td><td>code</td><td>—</td></tr>
+          <tr><td><code>POST /reserve</code></td><td>Hold for a booking</td><td>code · ODS · date</td><td>✅</td></tr>
+          <tr><td><code>POST /release</code></td><td>Cancel a hold</td><td>code · reservationId</td><td>✅</td></tr>
+          <tr><td><code>POST /voucher_exists</code></td><td>Does it exist?</td><td>code · pharmacy</td><td>—</td></tr>
+          <tr><td><code>POST /voucher_activated</code></td><td>Is it claimed?</td><td>code · pharmacy</td><td>—</td></tr>
+          <tr><td><code>POST /is_redeemed</code></td><td>Is it unused?</td><td>code · pharmacy</td><td>—</td></tr>
+          <tr><td><code>POST /expiry_check</code></td><td>Is it in season?</td><td>code · pharmacy</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note">🧪 <b>Reliability:</b> the same voucher can never be redeemed twice, even if two pharmacies scan it in the same millisecond — every voucher has its own single-file queue at the edge. Verified with a 20-simultaneous-scan test: exactly 1 success, 19 conflicts, 0 double-spends.</div>
+    </section>
+  </main>
+</div>
+
+<div class="foot"><div class="in">Flu Clinic 2 You — Redemption API · documentation reflects the live, verified behaviour (56 end-to-end scenarios passing against production). Base URL: https://flu-clinic.swift-struck.workers.dev</div></div>
+
+<script>
+  document.querySelectorAll('.code .copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var code = btn.parentElement.querySelector('code');
+      var text = code.innerText;
+      navigator.clipboard && navigator.clipboard.writeText(text).then(function(){
+        var old = btn.textContent; btn.textContent = 'Copied ✓';
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      });
+    });
+  });
+</script>

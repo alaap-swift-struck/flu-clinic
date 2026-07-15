@@ -165,7 +165,7 @@
       <div class="fact"><dt>Endpoints</dt><dd>10</dd></div>
       <div class="fact"><dt>Rule groups</dt><dd>12</dd></div>
       <div class="fact"><dt>Run against</dt><dd class="sm">https://flu-clinic.swift-struck.workers.dev</dd></div>
-      <div class="fact"><dt>Recorded</dt><dd class="sm">2026-07-14 10:56 UTC</dd></div>
+      <div class="fact"><dt>Recorded</dt><dd class="sm">2026-07-15 10:56 UTC</dd></div>
     </dl>
 
     <p class="legend"><b>Reading a refusal.</b> A <b>4xx</b> here is not a failure — it is the API
@@ -918,7 +918,7 @@
       <pre><code>{
   &quot;redemption_code&quot;: &quot;fc-e2e-unactivated-001&quot;,
   &quot;odsCode&quot;: &quot;TESTODSA&quot;,
-  &quot;appointmentDate&quot;: &quot;2026-07-21T10:55:38.204Z&quot;
+  &quot;appointmentDate&quot;: &quot;2026-07-22T10:55:38.026Z&quot;
 }</code></pre>
     </section>
     <section class="pane">
@@ -1046,7 +1046,7 @@
       <pre><code>{
   &quot;redemption_code&quot;: &quot;fc-e2e-redeemed-001&quot;,
   &quot;odsCode&quot;: &quot;TESTODSA&quot;,
-  &quot;appointmentDate&quot;: &quot;2026-07-21T10:55:43.020Z&quot;
+  &quot;appointmentDate&quot;: &quot;2026-07-22T10:55:42.718Z&quot;
 }</code></pre>
     </section>
     <section class="pane">
@@ -1179,7 +1179,7 @@
       <pre><code>{
   &quot;redemption_code&quot;: &quot;fc-e2e-expired-001&quot;,
   &quot;odsCode&quot;: &quot;TESTODSA&quot;,
-  &quot;appointmentDate&quot;: &quot;2026-07-21T10:55:49.373Z&quot;
+  &quot;appointmentDate&quot;: &quot;2026-07-22T10:55:50.473Z&quot;
 }</code></pre>
     </section>
     <section class="pane">
@@ -1244,7 +1244,7 @@
       <pre><code>{
   &quot;redemption_code&quot;: &quot;fc-e2e-future-001&quot;,
   &quot;odsCode&quot;: &quot;TESTODSA&quot;,
-  &quot;appointmentDate&quot;: &quot;2026-07-21T10:55:50.948Z&quot;
+  &quot;appointmentDate&quot;: &quot;2026-07-22T10:55:52.339Z&quot;
 }</code></pre>
     </section>
     <section class="pane">
@@ -1266,7 +1266,7 @@
     <span class="count">2 scenarios</span>
   </header>
   
-<article class="sc" data-outcome="allowed" data-text="an unreserved voucher redeems at any pharmacy reservation is an optional lock, never a prerequisite {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-14t10:55:52.454z&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="an unreserved voucher redeems at any pharmacy reservation is an optional lock, never a prerequisite {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-15t10:55:54.099z&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>An unreserved voucher redeems at any pharmacy</h3>
@@ -1283,7 +1283,7 @@
       <h4>Request</h4>
       <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
       <pre><code>{
-  &quot;voucher_code&quot;: &quot;  FC-E2E-FRESH-005 &quot;,
+  &quot;voucher_code&quot;: &quot;  FC-E2E-FRESH-009 &quot;,
   &quot;pharmacy_code&quot;: &quot;TESTODSB&quot;
 }</code></pre>
     </section>
@@ -1294,13 +1294,13 @@
   &quot;code&quot;: 200,
   &quot;message&quot;: &quot;voucher_successfully_redeemed&quot;,
   &quot;data&quot;: {
-    &quot;redeemed_at&quot;: &quot;2026-07-14T10:55:52.454Z&quot;
+    &quot;redeemed_at&quot;: &quot;2026-07-15T10:55:54.099Z&quot;
   }
 }</code></pre>
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="glide is correctly mutated by a redemption redeeming writes redeemed, the pharmacy code and a utc timestamp {&quot;$rowindex&quot;:&quot;y30f&quot;,&quot;$rowid&quot;:&quot;y9oqcyort7ui2mv22yifwq&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-fresh-005&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;2026-07-14t10:55:52.454z&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:true,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;testodsb&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;&quot;,&quot;n0nhk&quot;:&quot;&quot;,&quot;3ut4g&quot;:&quot;&quot;,&quot;s08cs&quot;:&quot;&quot;,&quot;m7dyw&quot;:&quot;&quot;,&quot;gws5p&quot;:&quot;&quot;,&quot;ebhpg&quot;:false}">
+<article class="sc" data-outcome="allowed" data-text="glide is correctly mutated by a redemption redeeming writes redeemed, the pharmacy code and a utc timestamp {&quot;$rowindex&quot;:&quot;y30j&quot;,&quot;$rowid&quot;:&quot;s5h.qnfmrrqjygbf1xs3kw&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-fresh-009&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;2026-07-15t10:55:54.099z&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:true,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;testodsb&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;&quot;,&quot;n0nhk&quot;:&quot;&quot;,&quot;3ut4g&quot;:&quot;&quot;,&quot;s08cs&quot;:&quot;&quot;,&quot;m7dyw&quot;:&quot;&quot;,&quot;gws5p&quot;:&quot;&quot;,&quot;ebhpg&quot;:false}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>Glide is correctly mutated by a redemption</h3>
@@ -1321,7 +1321,7 @@
     <section class="pane">
       <h4>Response <span class="stat">200</span></h4>
       <pre><code>{
-  &quot;ucdcA&quot;: &quot;fc-e2e-fresh-005&quot;,
+  &quot;ucdcA&quot;: &quot;fc-e2e-fresh-009&quot;,
   &quot;YsmfI&quot;: true,
   &quot;Ng3Pu&quot;: &quot;TESTODSB&quot;
 }</code></pre>
@@ -1336,7 +1336,7 @@
     <span class="count">3 scenarios</span>
   </header>
   
-<article class="sc" data-outcome="allowed" data-text="first scan wins a valid voucher redeems once {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-14t10:55:54.543z&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="first scan wins a valid voucher redeems once {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-15t10:55:56.828z&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>First scan wins</h3>
@@ -1353,7 +1353,7 @@
       <h4>Request</h4>
       <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
       <pre><code>{
-  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-006&quot;,
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-010&quot;,
   &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
 }</code></pre>
     </section>
@@ -1364,7 +1364,7 @@
   &quot;code&quot;: 200,
   &quot;message&quot;: &quot;voucher_successfully_redeemed&quot;,
   &quot;data&quot;: {
-    &quot;redeemed_at&quot;: &quot;2026-07-14T10:55:54.543Z&quot;
+    &quot;redeemed_at&quot;: &quot;2026-07-15T10:55:56.828Z&quot;
   }
 }</code></pre>
     </section>
@@ -1387,7 +1387,7 @@
       <h4>Request</h4>
       <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
       <pre><code>{
-  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-006&quot;,
+  &quot;voucher_code&quot;: &quot;fc-e2e-fresh-010&quot;,
   &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
 }</code></pre>
     </section>
@@ -1417,7 +1417,7 @@
       <h4>Request</h4>
       <p class="line"><span class="verb">POST x20 (parallel)</span> <span class="path">/redeem</span></p>
       <pre><code>{
-  &quot;voucher_code&quot;: &quot;fc-e2e-concurrency-002&quot;,
+  &quot;voucher_code&quot;: &quot;fc-e2e-concurrency-004&quot;,
   &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
 }</code></pre>
     </section>
@@ -1439,7 +1439,7 @@
     <span class="count">7 scenarios</span>
   </header>
   
-<article class="sc" data-outcome="allowed" data-text="reserve a free voucher activated -&gt; reserved, locked to the reserving ods {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_reserved&quot;,&quot;data&quot;:{&quot;reservationid&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;reserveduntil&quot;:&quot;2026-09-10t12:00:00.000z&quot;,&quot;odscode&quot;:&quot;testodsa&quot;,&quot;appointmentdate&quot;:&quot;2026-09-10t10:00:00.000z&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="reserve a free voucher activated -&gt; reserved, locked to the reserving ods {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_reserved&quot;,&quot;data&quot;:{&quot;reservationid&quot;:&quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,&quot;reserveduntil&quot;:&quot;2026-09-10t12:00:00.000z&quot;,&quot;odscode&quot;:&quot;testodsa&quot;,&quot;appointmentdate&quot;:&quot;2026-09-10t10:00:00.000z&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>Reserve a free voucher</h3>
@@ -1470,7 +1470,7 @@
   &quot;code&quot;: 200,
   &quot;message&quot;: &quot;voucher_successfully_reserved&quot;,
   &quot;data&quot;: {
-    &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+    &quot;reservationId&quot;: &quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,
     &quot;reservedUntil&quot;: &quot;2026-09-10T12:00:00.000Z&quot;,
     &quot;odsCode&quot;: &quot;TESTODSA&quot;,
     &quot;appointmentDate&quot;: &quot;2026-09-10T10:00:00.000Z&quot;
@@ -1506,7 +1506,7 @@
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="glide is correctly mutated by a reservation reserving writes reserved, the id, the ods, the deadline, the service and the appointment {&quot;$rowindex&quot;:&quot;y30w&quot;,&quot;$rowid&quot;:&quot;k4wv4pkvtakieazwbjv09a&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:&quot;&quot;,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;n0nhk&quot;:&quot;testodsa&quot;,&quot;3ut4g&quot;:&quot;2026-09-10t12:00:00.000z&quot;,&quot;s08cs&quot;:&quot;flu vaccination&quot;,&quot;m7dyw&quot;:&quot;2026-09-10t10:00:00.000z&quot;,&quot;gws5p&quot;:&quot;e2e-appt-lifecycle&quot;,&quot;ebhpg&quot;:true}">
+<article class="sc" data-outcome="allowed" data-text="glide is correctly mutated by a reservation reserving writes reserved, the id, the ods, the deadline, the service and the appointment {&quot;$rowindex&quot;:&quot;y30w&quot;,&quot;$rowid&quot;:&quot;k4wv4pkvtakieazwbjv09a&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:&quot;&quot;,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,&quot;n0nhk&quot;:&quot;testodsa&quot;,&quot;3ut4g&quot;:&quot;2026-09-10t12:00:00.000z&quot;,&quot;s08cs&quot;:&quot;flu vaccination&quot;,&quot;m7dyw&quot;:&quot;2026-09-10t10:00:00.000z&quot;,&quot;gws5p&quot;:&quot;e2e-appt-lifecycle&quot;,&quot;ebhpg&quot;:true}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>Glide is correctly mutated by a reservation</h3>
@@ -1529,7 +1529,7 @@
       <pre><code>{
   &quot;ucdcA&quot;: &quot;fc-e2e-reservable-002&quot;,
   &quot;EbhPG&quot;: true,
-  &quot;8ewhF&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+  &quot;8ewhF&quot;: &quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,
   &quot;N0NHK&quot;: &quot;TESTODSA&quot;,
   &quot;s08CS&quot;: &quot;Flu vaccination&quot;,
   &quot;gwS5p&quot;: &quot;e2e-appt-lifecycle&quot;
@@ -1537,7 +1537,7 @@
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="/validate now reports the lock validate is read-only but reservation-aware {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_is_eligible&quot;,&quot;data&quot;:{&quot;activated&quot;:true,&quot;redeemed&quot;:false,&quot;reserved&quot;:true,&quot;reservationid&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;reservedodscode&quot;:&quot;testodsa&quot;,&quot;reserveduntil&quot;:&quot;2026-09-10t12:00:00.000z&quot;,&quot;active_from&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2026-12-01t06:30:00.000z&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="/validate now reports the lock validate is read-only but reservation-aware {&quot;status&quot;:&quot;success&quot;,&quot;message&quot;:&quot;voucher_is_eligible&quot;,&quot;data&quot;:{&quot;activated&quot;:true,&quot;redeemed&quot;:false,&quot;reserved&quot;:true,&quot;reservationid&quot;:&quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,&quot;reservedodscode&quot;:&quot;testodsa&quot;,&quot;reserveduntil&quot;:&quot;2026-09-10t12:00:00.000z&quot;,&quot;active_from&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;expires_after&quot;:&quot;2026-12-01t06:30:00.000z&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>/validate now reports the lock</h3>
@@ -1566,7 +1566,7 @@
     &quot;activated&quot;: true,
     &quot;redeemed&quot;: false,
     &quot;reserved&quot;: true,
-    &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+    &quot;reservationId&quot;: &quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,
     &quot;reservedOdsCode&quot;: &quot;TESTODSA&quot;,
     &quot;reservedUntil&quot;: &quot;2026-09-10T12:00:00.000Z&quot;,
     &quot;active_from&quot;: &quot;2025-06-01T06:30:00.000Z&quot;,
@@ -1576,7 +1576,7 @@
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="re-sending the same reservationid reschedules in place a reschedule updates the booking; it never creates a second reservation {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_reserved&quot;,&quot;data&quot;:{&quot;reservationid&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;reserveduntil&quot;:&quot;2026-09-20t16:00:00.000z&quot;,&quot;odscode&quot;:&quot;testodsa&quot;,&quot;appointmentdate&quot;:&quot;2026-09-20t14:00:00.000z&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="re-sending the same reservationid reschedules in place a reschedule updates the booking; it never creates a second reservation {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_reserved&quot;,&quot;data&quot;:{&quot;reservationid&quot;:&quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,&quot;reserveduntil&quot;:&quot;2026-09-20t16:00:00.000z&quot;,&quot;odscode&quot;:&quot;testodsa&quot;,&quot;appointmentdate&quot;:&quot;2026-09-20t14:00:00.000z&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>Re-sending the SAME reservationId reschedules in place</h3>
@@ -1595,7 +1595,7 @@
       <pre><code>{
   &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;,
   &quot;odsCode&quot;: &quot;TESTODSA&quot;,
-  &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+  &quot;reservationId&quot;: &quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,
   &quot;appointmentDate&quot;: &quot;2026-09-20T14:00:00.000Z&quot;
 }</code></pre>
     </section>
@@ -1606,7 +1606,7 @@
   &quot;code&quot;: 200,
   &quot;message&quot;: &quot;voucher_successfully_reserved&quot;,
   &quot;data&quot;: {
-    &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,
+    &quot;reservationId&quot;: &quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,
     &quot;reservedUntil&quot;: &quot;2026-09-20T16:00:00.000Z&quot;,
     &quot;odsCode&quot;: &quot;TESTODSA&quot;,
     &quot;appointmentDate&quot;: &quot;2026-09-20T14:00:00.000Z&quot;
@@ -1634,7 +1634,7 @@
       <pre><code>{
   &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;,
   &quot;odsCode&quot;: &quot;TESTODSB&quot;,
-  &quot;appointmentDate&quot;: &quot;2026-07-21T10:56:15.200Z&quot;
+  &quot;appointmentDate&quot;: &quot;2026-07-22T10:56:18.859Z&quot;
 }</code></pre>
     </section>
     <section class="pane">
@@ -1663,9 +1663,9 @@
       <h4>Request</h4>
       <p class="line"><span class="verb">POST</span> <span class="path">/reserve</span></p>
       <pre><code>{
-  &quot;redemption_code&quot;: &quot;fc-e2e-reserved-ods-004&quot;,
+  &quot;redemption_code&quot;: &quot;fc-e2e-reserved-ods-006&quot;,
   &quot;odsCode&quot;: &quot;TESTODSB&quot;,
-  &quot;appointmentDate&quot;: &quot;2026-07-21T10:56:16.089Z&quot;
+  &quot;appointmentDate&quot;: &quot;2026-07-22T10:56:19.767Z&quot;
 }</code></pre>
     </section>
     <section class="pane">
@@ -1715,7 +1715,7 @@
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="...and the blocked voucher is still unspent a refused redemption must not mutate anything {&quot;$rowindex&quot;:&quot;y30w&quot;,&quot;$rowid&quot;:&quot;k4wv4pkvtakieazwbjv09a&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:&quot;&quot;,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;,&quot;n0nhk&quot;:&quot;testodsa&quot;,&quot;3ut4g&quot;:&quot;2026-09-20t16:00:00.000z&quot;,&quot;s08cs&quot;:&quot;flu vaccination&quot;,&quot;m7dyw&quot;:&quot;2026-09-20t14:00:00.000z&quot;,&quot;gws5p&quot;:&quot;e2e-appt-lifecycle&quot;,&quot;ebhpg&quot;:true}">
+<article class="sc" data-outcome="allowed" data-text="...and the blocked voucher is still unspent a refused redemption must not mutate anything {&quot;$rowindex&quot;:&quot;y30w&quot;,&quot;$rowid&quot;:&quot;k4wv4pkvtakieazwbjv09a&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:&quot;&quot;,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;,&quot;n0nhk&quot;:&quot;testodsa&quot;,&quot;3ut4g&quot;:&quot;2026-09-20t16:00:00.000z&quot;,&quot;s08cs&quot;:&quot;flu vaccination&quot;,&quot;m7dyw&quot;:&quot;2026-09-20t14:00:00.000z&quot;,&quot;gws5p&quot;:&quot;e2e-appt-lifecycle&quot;,&quot;ebhpg&quot;:true}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>...and the blocked voucher is still UNSPENT</h3>
@@ -1803,7 +1803,7 @@
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="the reserving pharmacy can redeem the holder fulfils its own booking {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-14t10:56:22.916z&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="the reserving pharmacy can redeem the holder fulfils its own booking {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-15t10:56:27.032z&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>The RESERVING pharmacy CAN redeem</h3>
@@ -1820,7 +1820,7 @@
       <h4>Request</h4>
       <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
       <pre><code>{
-  &quot;voucher_code&quot;: &quot;fc-e2e-reserved-ods-003&quot;,
+  &quot;voucher_code&quot;: &quot;fc-e2e-reserved-ods-005&quot;,
   &quot;pharmacy_code&quot;: &quot;TESTODSA&quot;
 }</code></pre>
     </section>
@@ -1831,13 +1831,13 @@
   &quot;code&quot;: 200,
   &quot;message&quot;: &quot;voucher_successfully_redeemed&quot;,
   &quot;data&quot;: {
-    &quot;redeemed_at&quot;: &quot;2026-07-14T10:56:22.916Z&quot;
+    &quot;redeemed_at&quot;: &quot;2026-07-15T10:56:27.032Z&quot;
   }
 }</code></pre>
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="redeeming a reserved voucher clears the hold but keeps the audit trail redeemed=true, reserved=false, reservation id/ods retained {&quot;$rowindex&quot;:&quot;y322&quot;,&quot;$rowid&quot;:&quot;e19eysx3rxcmib5xalf0ba&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reserved-ods-003&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;2026-07-14t10:56:22.916z&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:true,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;testodsa&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;e2e00000-0000-4000-8000-000000000090&quot;,&quot;n0nhk&quot;:&quot;testodsa&quot;,&quot;3ut4g&quot;:&quot;2026-08-15t06:30:00.000z&quot;,&quot;s08cs&quot;:&quot;flu vaccination&quot;,&quot;m7dyw&quot;:&quot;2026-08-15t04:30:00.000z&quot;,&quot;gws5p&quot;:&quot;e2e-appt-0090&quot;,&quot;ebhpg&quot;:false}">
+<article class="sc" data-outcome="allowed" data-text="redeeming a reserved voucher clears the hold but keeps the audit trail redeemed=true, reserved=false, reservation id/ods retained {&quot;$rowindex&quot;:&quot;y324&quot;,&quot;$rowid&quot;:&quot;r3ilasewsbmzhrtaneecca&quot;,&quot;nu1fe&quot;:&quot;&quot;,&quot;ucdca&quot;:&quot;fc-e2e-reserved-ods-005&quot;,&quot;juvww&quot;:&quot;&quot;,&quot;fgpcq&quot;:&quot;&quot;,&quot;c2dvd&quot;:&quot;&quot;,&quot;rwt65&quot;:&quot;2026-07-15t10:56:27.032z&quot;,&quot;psqbv&quot;:&quot;&quot;,&quot;fiwxq&quot;:&quot;&quot;,&quot;icksg&quot;:&quot;&quot;,&quot;ldvvs&quot;:&quot;&quot;,&quot;ysmfi&quot;:true,&quot;prjtb&quot;:true,&quot;vr5ls&quot;:&quot;&quot;,&quot;gmh8h&quot;:&quot;&quot;,&quot;ng3pu&quot;:&quot;testodsa&quot;,&quot;qhysb&quot;:&quot;&quot;,&quot;k83ne&quot;:&quot;&quot;,&quot;kqdfk&quot;:&quot;&quot;,&quot;p5ba6&quot;:&quot;2025-06-01t06:30:00.000z&quot;,&quot;tacyq&quot;:&quot;2026-12-01t06:30:00.000z&quot;,&quot;fqmbd&quot;:&quot;&quot;,&quot;8ewhf&quot;:&quot;e2e00000-0000-4000-8000-000000000092&quot;,&quot;n0nhk&quot;:&quot;testodsa&quot;,&quot;3ut4g&quot;:&quot;2026-08-15t06:30:00.000z&quot;,&quot;s08cs&quot;:&quot;flu vaccination&quot;,&quot;m7dyw&quot;:&quot;2026-08-15t04:30:00.000z&quot;,&quot;gws5p&quot;:&quot;e2e-appt-0092&quot;,&quot;ebhpg&quot;:false}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>Redeeming a reserved voucher clears the hold but KEEPS the audit trail</h3>
@@ -1858,10 +1858,10 @@
     <section class="pane">
       <h4>Response <span class="stat">200</span></h4>
       <pre><code>{
-  &quot;ucdcA&quot;: &quot;fc-e2e-reserved-ods-003&quot;,
+  &quot;ucdcA&quot;: &quot;fc-e2e-reserved-ods-005&quot;,
   &quot;YsmfI&quot;: true,
   &quot;EbhPG&quot;: false,
-  &quot;8ewhF&quot;: &quot;e2e00000-0000-4000-8000-000000000090&quot;,
+  &quot;8ewhF&quot;: &quot;e2e00000-0000-4000-8000-000000000092&quot;,
   &quot;N0NHK&quot;: &quot;TESTODSA&quot;
 }</code></pre>
     </section>
@@ -1875,7 +1875,7 @@
     <span class="count">7 scenarios</span>
   </header>
   
-<article class="sc" data-outcome="allowed" data-text="release with the correct reservationid reserved -&gt; activated, all reservation fields cleared {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_reservation_released&quot;,&quot;data&quot;:{&quot;voucher_code&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;reservationid&quot;:&quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="release with the correct reservationid reserved -&gt; activated, all reservation fields cleared {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_reservation_released&quot;,&quot;data&quot;:{&quot;voucher_code&quot;:&quot;fc-e2e-reservable-002&quot;,&quot;reservationid&quot;:&quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>Release with the correct reservationId</h3>
@@ -1894,7 +1894,7 @@
       <pre><code>{
   &quot;code&quot;: &quot;fc-e2e-reservable-002&quot;,
   &quot;odsCode&quot;: &quot;TESTODSA&quot;,
-  &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;
+  &quot;reservationId&quot;: &quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;
 }</code></pre>
     </section>
     <section class="pane">
@@ -1905,7 +1905,7 @@
   &quot;message&quot;: &quot;voucher_reservation_released&quot;,
   &quot;data&quot;: {
     &quot;voucher_code&quot;: &quot;fc-e2e-reservable-002&quot;,
-    &quot;reservationId&quot;: &quot;30e3d7bd-21dc-4a5a-b950-ce605f0949bc&quot;
+    &quot;reservationId&quot;: &quot;f6fa18af-6ae5-4b4a-986c-08c86f1bfcf8&quot;
   }
 }</code></pre>
     </section>
@@ -1945,7 +1945,7 @@
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="...and it is immediately re-bookable by the other pharmacy a released voucher returns to the pool {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_reserved&quot;,&quot;data&quot;:{&quot;reservationid&quot;:&quot;cbf3c8ba-cfa7-48f6-b8f6-66958bec9b0e&quot;,&quot;reserveduntil&quot;:&quot;2026-07-24t12:56:26.318z&quot;,&quot;odscode&quot;:&quot;testodsb&quot;,&quot;appointmentdate&quot;:&quot;2026-07-24t10:56:26.318z&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="...and it is immediately re-bookable by the other pharmacy a released voucher returns to the pool {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_reserved&quot;,&quot;data&quot;:{&quot;reservationid&quot;:&quot;d4fc5e53-2bec-42ce-8330-06b91cdc096f&quot;,&quot;reserveduntil&quot;:&quot;2026-07-25t12:56:31.376z&quot;,&quot;odscode&quot;:&quot;testodsb&quot;,&quot;appointmentdate&quot;:&quot;2026-07-25t10:56:31.376z&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>...and it is immediately re-bookable by the OTHER pharmacy</h3>
@@ -1964,7 +1964,7 @@
       <pre><code>{
   &quot;redemption_code&quot;: &quot;fc-e2e-reservable-002&quot;,
   &quot;odsCode&quot;: &quot;TESTODSB&quot;,
-  &quot;appointmentDate&quot;: &quot;2026-07-24T10:56:26.318Z&quot;
+  &quot;appointmentDate&quot;: &quot;2026-07-25T10:56:31.376Z&quot;
 }</code></pre>
     </section>
     <section class="pane">
@@ -1974,10 +1974,10 @@
   &quot;code&quot;: 200,
   &quot;message&quot;: &quot;voucher_successfully_reserved&quot;,
   &quot;data&quot;: {
-    &quot;reservationId&quot;: &quot;cbf3c8ba-cfa7-48f6-b8f6-66958bec9b0e&quot;,
-    &quot;reservedUntil&quot;: &quot;2026-07-24T12:56:26.318Z&quot;,
+    &quot;reservationId&quot;: &quot;d4fc5e53-2bec-42ce-8330-06b91cdc096f&quot;,
+    &quot;reservedUntil&quot;: &quot;2026-07-25T12:56:31.376Z&quot;,
     &quot;odsCode&quot;: &quot;TESTODSB&quot;,
-    &quot;appointmentDate&quot;: &quot;2026-07-24T10:56:26.318Z&quot;
+    &quot;appointmentDate&quot;: &quot;2026-07-25T10:56:31.376Z&quot;
   }
 }</code></pre>
     </section>
@@ -2000,7 +2000,7 @@
       <h4>Request</h4>
       <p class="line"><span class="verb">POST</span> <span class="path">/release</span></p>
       <pre><code>{
-  &quot;code&quot;: &quot;fc-e2e-reserved-ods-004&quot;,
+  &quot;code&quot;: &quot;fc-e2e-reserved-ods-006&quot;,
   &quot;reservationId&quot;: &quot;not-your-booking&quot;
 }</code></pre>
     </section>
@@ -2043,7 +2043,7 @@
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="a no-ods reservation can still be released (the escape hatch) release is always available to un-stick a fail-closed voucher {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_reservation_released&quot;,&quot;data&quot;:{&quot;voucher_code&quot;:&quot;fc-e2e-reserved-noods-003&quot;,&quot;reservationid&quot;:&quot;e2e00000-0000-4000-8000-000000001102&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="a no-ods reservation can still be released (the escape hatch) release is always available to un-stick a fail-closed voucher {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_reservation_released&quot;,&quot;data&quot;:{&quot;voucher_code&quot;:&quot;fc-e2e-reserved-noods-005&quot;,&quot;reservationid&quot;:&quot;e2e00000-0000-4000-8000-000000001104&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>A no-ODS reservation CAN still be released (the escape hatch)</h3>
@@ -2060,8 +2060,8 @@
       <h4>Request</h4>
       <p class="line"><span class="verb">POST</span> <span class="path">/release</span></p>
       <pre><code>{
-  &quot;code&quot;: &quot;fc-e2e-reserved-noods-003&quot;,
-  &quot;reservationId&quot;: &quot;e2e00000-0000-4000-8000-000000001102&quot;
+  &quot;code&quot;: &quot;fc-e2e-reserved-noods-005&quot;,
+  &quot;reservationId&quot;: &quot;e2e00000-0000-4000-8000-000000001104&quot;
 }</code></pre>
     </section>
     <section class="pane">
@@ -2071,14 +2071,14 @@
   &quot;code&quot;: 200,
   &quot;message&quot;: &quot;voucher_reservation_released&quot;,
   &quot;data&quot;: {
-    &quot;voucher_code&quot;: &quot;fc-e2e-reserved-noods-003&quot;,
-    &quot;reservationId&quot;: &quot;e2e00000-0000-4000-8000-000000001102&quot;
+    &quot;voucher_code&quot;: &quot;fc-e2e-reserved-noods-005&quot;,
+    &quot;reservationId&quot;: &quot;e2e00000-0000-4000-8000-000000001104&quot;
   }
 }</code></pre>
     </section>
   </div>
 </article>
-<article class="sc" data-outcome="allowed" data-text="...and once released it redeems normally again a freed voucher behaves like any other {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-14t10:56:32.513z&quot;}}">
+<article class="sc" data-outcome="allowed" data-text="...and once released it redeems normally again a freed voucher behaves like any other {&quot;status&quot;:&quot;success&quot;,&quot;code&quot;:200,&quot;message&quot;:&quot;voucher_successfully_redeemed&quot;,&quot;data&quot;:{&quot;redeemed_at&quot;:&quot;2026-07-15t10:56:38.081z&quot;}}">
   <header class="sc-head">
     <span class="tick" aria-label="verified">✓</span>
     <h3>...and once released it redeems normally again</h3>
@@ -2095,7 +2095,7 @@
       <h4>Request</h4>
       <p class="line"><span class="verb">POST</span> <span class="path">/redeem</span></p>
       <pre><code>{
-  &quot;voucher_code&quot;: &quot;fc-e2e-reserved-noods-003&quot;,
+  &quot;voucher_code&quot;: &quot;fc-e2e-reserved-noods-005&quot;,
   &quot;pharmacy_code&quot;: &quot;TESTODSB&quot;
 }</code></pre>
     </section>
@@ -2106,7 +2106,7 @@
   &quot;code&quot;: 200,
   &quot;message&quot;: &quot;voucher_successfully_redeemed&quot;,
   &quot;data&quot;: {
-    &quot;redeemed_at&quot;: &quot;2026-07-14T10:56:32.513Z&quot;
+    &quot;redeemed_at&quot;: &quot;2026-07-15T10:56:38.081Z&quot;
   }
 }</code></pre>
     </section>

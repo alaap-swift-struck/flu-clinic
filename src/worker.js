@@ -14,6 +14,23 @@
  * A voucher NEVER has to be reserved in order to be redeemed — walk-in
  * redemption is completely unchanged. Reserving only adds one extra rule: while
  * a voucher is held, it can be redeemed by the reserving pharmacy and no other.
+ * ----------------------------------------------------------------------------
+ * ENDPOINT MAP  (all POST, Bearer auth; full spec in docs/api-reference.md)
+ *
+ *   /redeem            spend it. gates in order: exists(404) -> spent-cache(409)
+ *                      -> activated(400) -> not-redeemed(409) -> in-season(403)
+ *                      -> reservation/ODS lock(403, LAST) -> redeem
+ *   /validate          read-only eligibility + reservation state (never mutates)
+ *   /reserve           Activated -> Reserved. same reservationId reschedules
+ *   /release           Reserved -> Activated (cancel / no-show)
+ *   /voucher_exists     ) the original read-only helpers —
+ *   /voucher_activated  ) each runs a single check and is
+ *   /is_redeemed        ) unchanged by the reserve/release work
+ *   /expiry_check       )
+ *   /dev_wipe          internal: wipe a voucher's Durable Object memory (tests)
+ *
+ * Codes are trimmed+lowercased; ODS codes trimmed+uppercased. Field aliases:
+ * voucher_code|redemption_code|code ; pharmacy_code|odsCode. See ROUTE_TABLE.
  * ============================================================================
  */
 

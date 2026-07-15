@@ -1,6 +1,6 @@
 {
   "base": "https://flu-clinic.swift-struck.workers.dev",
-  "ran_at": "2026-07-14T10:56:35.753Z",
+  "ran_at": "2026-07-15T09:06:20.953Z",
   "passed": 56,
   "failed": 0,
   "results": [
@@ -605,7 +605,7 @@
         "body": {
           "redemption_code": "fc-e2e-unactivated-001",
           "odsCode": "TESTODSA",
-          "appointmentDate": "2026-07-21T10:55:38.204Z"
+          "appointmentDate": "2026-07-22T09:05:10.996Z"
         }
       },
       "response": {
@@ -709,7 +709,7 @@
         "body": {
           "redemption_code": "fc-e2e-redeemed-001",
           "odsCode": "TESTODSA",
-          "appointmentDate": "2026-07-21T10:55:43.020Z"
+          "appointmentDate": "2026-07-22T09:05:15.215Z"
         }
       },
       "response": {
@@ -818,7 +818,7 @@
         "body": {
           "redemption_code": "fc-e2e-expired-001",
           "odsCode": "TESTODSA",
-          "appointmentDate": "2026-07-21T10:55:49.373Z"
+          "appointmentDate": "2026-07-22T09:05:22.212Z"
         }
       },
       "response": {
@@ -875,7 +875,7 @@
         "body": {
           "redemption_code": "fc-e2e-future-001",
           "odsCode": "TESTODSA",
-          "appointmentDate": "2026-07-21T10:55:50.948Z"
+          "appointmentDate": "2026-07-22T09:05:23.782Z"
         }
       },
       "response": {
@@ -902,7 +902,7 @@
         "method": "POST",
         "path": "/redeem",
         "body": {
-          "voucher_code": "  FC-E2E-FRESH-005 ",
+          "voucher_code": "  FC-E2E-FRESH-007 ",
           "pharmacy_code": "TESTODSB"
         }
       },
@@ -913,7 +913,7 @@
           "code": 200,
           "message": "voucher_successfully_redeemed",
           "data": {
-            "redeemed_at": "2026-07-14T10:55:52.454Z"
+            "redeemed_at": "2026-07-15T09:05:25.455Z"
           }
         }
       },
@@ -936,14 +936,14 @@
       "response": {
         "status": 200,
         "body": {
-          "$rowIndex": "Y30f",
-          "$rowID": "Y9OQcYorT7ui2MV22YIfWQ",
+          "$rowIndex": "Y30h",
+          "$rowID": "hCm4-cAHTneBS3nCkC.KlQ",
           "nU1fe": "",
-          "ucdcA": "fc-e2e-fresh-005",
+          "ucdcA": "fc-e2e-fresh-007",
           "jUvWW": "",
           "FGPcQ": "",
           "c2DVD": "",
-          "rwt65": "2026-07-14T10:55:52.454Z",
+          "rwt65": "2026-07-15T09:05:25.455Z",
           "pSQBv": "",
           "fIWxQ": "",
           "ICKSG": "",
@@ -985,7 +985,7 @@
         "method": "POST",
         "path": "/redeem",
         "body": {
-          "voucher_code": "fc-e2e-fresh-006",
+          "voucher_code": "fc-e2e-fresh-008",
           "pharmacy_code": "TESTODSA"
         }
       },
@@ -996,7 +996,7 @@
           "code": 200,
           "message": "voucher_successfully_redeemed",
           "data": {
-            "redeemed_at": "2026-07-14T10:55:54.543Z"
+            "redeemed_at": "2026-07-15T09:05:27.715Z"
           }
         }
       },
@@ -1015,7 +1015,7 @@
         "method": "POST",
         "path": "/redeem",
         "body": {
-          "voucher_code": "fc-e2e-fresh-006",
+          "voucher_code": "fc-e2e-fresh-008",
           "pharmacy_code": "TESTODSA"
         }
       },
@@ -1041,7 +1041,7 @@
         "method": "POST x20 (parallel)",
         "path": "/redeem",
         "body": {
-          "voucher_code": "fc-e2e-concurrency-002",
+          "voucher_code": "fc-e2e-concurrency-003",
           "pharmacy_code": "TESTODSA"
         }
       },
@@ -1082,7 +1082,7 @@
           "code": 200,
           "message": "voucher_successfully_reserved",
           "data": {
-            "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+            "reservationId": "5758f17b-3f89-4f2b-b587-644968d1eeb1",
             "reservedUntil": "2026-09-10T12:00:00.000Z",
             "odsCode": "TESTODSA",
             "appointmentDate": "2026-09-10T10:00:00.000Z"
@@ -1153,7 +1153,7 @@
           "P5Ba6": "2025-06-01T06:30:00.000Z",
           "TACyQ": "2026-12-01T06:30:00.000Z",
           "FQmBD": "",
-          "8ewhF": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+          "8ewhF": "5758f17b-3f89-4f2b-b587-644968d1eeb1",
           "N0NHK": "TESTODSA",
           "3Ut4G": "2026-09-10T12:00:00.000Z",
           "s08CS": "Flu vaccination",
@@ -1165,7 +1165,7 @@
       "expected": {
         "glide_columns": {
           "EbhPG": true,
-          "8ewhF": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+          "8ewhF": "5758f17b-3f89-4f2b-b587-644968d1eeb1",
           "N0NHK": "TESTODSA",
           "s08CS": "Flu vaccination",
           "gwS5p": "e2e-appt-lifecycle"
@@ -1194,7 +1194,7 @@
             "activated": true,
             "redeemed": false,
             "reserved": true,
-            "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+            "reservationId": "5758f17b-3f89-4f2b-b587-644968d1eeb1",
             "reservedOdsCode": "TESTODSA",
             "reservedUntil": "2026-09-10T12:00:00.000Z",
             "active_from": "2025-06-01T06:30:00.000Z",
@@ -1219,7 +1219,7 @@
         "body": {
           "redemption_code": "fc-e2e-reservable-002",
           "odsCode": "TESTODSA",
-          "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+          "reservationId": "5758f17b-3f89-4f2b-b587-644968d1eeb1",
           "appointmentDate": "2026-09-20T14:00:00.000Z"
         }
       },
@@ -1230,7 +1230,7 @@
           "code": 200,
           "message": "voucher_successfully_reserved",
           "data": {
-            "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+            "reservationId": "5758f17b-3f89-4f2b-b587-644968d1eeb1",
             "reservedUntil": "2026-09-20T16:00:00.000Z",
             "odsCode": "TESTODSA",
             "appointmentDate": "2026-09-20T14:00:00.000Z"
@@ -1254,7 +1254,7 @@
         "body": {
           "redemption_code": "fc-e2e-reservable-002",
           "odsCode": "TESTODSB",
-          "appointmentDate": "2026-07-21T10:56:15.200Z"
+          "appointmentDate": "2026-07-22T09:05:46.785Z"
         }
       },
       "response": {
@@ -1279,9 +1279,9 @@
         "method": "POST",
         "path": "/reserve",
         "body": {
-          "redemption_code": "fc-e2e-reserved-ods-004",
+          "redemption_code": "fc-e2e-reserved-ods-005",
           "odsCode": "TESTODSB",
-          "appointmentDate": "2026-07-21T10:56:16.089Z"
+          "appointmentDate": "2026-07-22T09:05:47.576Z"
         }
       },
       "response": {
@@ -1359,7 +1359,7 @@
           "P5Ba6": "2025-06-01T06:30:00.000Z",
           "TACyQ": "2026-12-01T06:30:00.000Z",
           "FQmBD": "",
-          "8ewhF": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc",
+          "8ewhF": "5758f17b-3f89-4f2b-b587-644968d1eeb1",
           "N0NHK": "TESTODSA",
           "3Ut4G": "2026-09-20T16:00:00.000Z",
           "s08CS": "Flu vaccination",
@@ -1437,7 +1437,7 @@
         "method": "POST",
         "path": "/redeem",
         "body": {
-          "voucher_code": "fc-e2e-reserved-ods-003",
+          "voucher_code": "fc-e2e-reserved-ods-004",
           "pharmacy_code": "TESTODSA"
         }
       },
@@ -1448,7 +1448,7 @@
           "code": 200,
           "message": "voucher_successfully_redeemed",
           "data": {
-            "redeemed_at": "2026-07-14T10:56:22.916Z"
+            "redeemed_at": "2026-07-15T09:05:54.376Z"
           }
         }
       },
@@ -1471,14 +1471,14 @@
       "response": {
         "status": 200,
         "body": {
-          "$rowIndex": "Y322",
-          "$rowID": "e19EySX3RXCmIb5xaLf0bA",
+          "$rowIndex": "Y323",
+          "$rowID": "xrLvwUmKTJG9hr8LBHCOMw",
           "nU1fe": "",
-          "ucdcA": "fc-e2e-reserved-ods-003",
+          "ucdcA": "fc-e2e-reserved-ods-004",
           "jUvWW": "",
           "FGPcQ": "",
           "c2DVD": "",
-          "rwt65": "2026-07-14T10:56:22.916Z",
+          "rwt65": "2026-07-15T09:05:54.376Z",
           "pSQBv": "",
           "fIWxQ": "",
           "ICKSG": "",
@@ -1494,12 +1494,12 @@
           "P5Ba6": "2025-06-01T06:30:00.000Z",
           "TACyQ": "2026-12-01T06:30:00.000Z",
           "FQmBD": "",
-          "8ewhF": "e2e00000-0000-4000-8000-000000000090",
+          "8ewhF": "e2e00000-0000-4000-8000-000000000091",
           "N0NHK": "TESTODSA",
           "3Ut4G": "2026-08-15T06:30:00.000Z",
           "s08CS": "Flu vaccination",
           "m7dYW": "2026-08-15T04:30:00.000Z",
-          "gwS5p": "e2e-appt-0090",
+          "gwS5p": "e2e-appt-0091",
           "EbhPG": false
         }
       },
@@ -1507,7 +1507,7 @@
         "glide_columns": {
           "YsmfI": true,
           "EbhPG": false,
-          "8ewhF": "e2e00000-0000-4000-8000-000000000090",
+          "8ewhF": "e2e00000-0000-4000-8000-000000000091",
           "N0NHK": "TESTODSA"
         }
       },
@@ -1524,7 +1524,7 @@
         "body": {
           "code": "fc-e2e-reservable-002",
           "odsCode": "TESTODSA",
-          "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc"
+          "reservationId": "5758f17b-3f89-4f2b-b587-644968d1eeb1"
         }
       },
       "response": {
@@ -1535,7 +1535,7 @@
           "message": "voucher_reservation_released",
           "data": {
             "voucher_code": "fc-e2e-reservable-002",
-            "reservationId": "30e3d7bd-21dc-4a5a-b950-ce605f0949bc"
+            "reservationId": "5758f17b-3f89-4f2b-b587-644968d1eeb1"
           }
         }
       },
@@ -1615,7 +1615,7 @@
         "body": {
           "redemption_code": "fc-e2e-reservable-002",
           "odsCode": "TESTODSB",
-          "appointmentDate": "2026-07-24T10:56:26.318Z"
+          "appointmentDate": "2026-07-25T09:06:10.949Z"
         }
       },
       "response": {
@@ -1625,10 +1625,10 @@
           "code": 200,
           "message": "voucher_successfully_reserved",
           "data": {
-            "reservationId": "cbf3c8ba-cfa7-48f6-b8f6-66958bec9b0e",
-            "reservedUntil": "2026-07-24T12:56:26.318Z",
+            "reservationId": "aa2a1cb8-4e8d-463a-90a7-a580bc2d94fc",
+            "reservedUntil": "2026-07-25T11:06:10.949Z",
             "odsCode": "TESTODSB",
-            "appointmentDate": "2026-07-24T10:56:26.318Z"
+            "appointmentDate": "2026-07-25T09:06:10.949Z"
           }
         }
       },
@@ -1647,7 +1647,7 @@
         "method": "POST",
         "path": "/release",
         "body": {
-          "code": "fc-e2e-reserved-ods-004",
+          "code": "fc-e2e-reserved-ods-005",
           "reservationId": "not-your-booking"
         }
       },
@@ -1699,8 +1699,8 @@
         "method": "POST",
         "path": "/release",
         "body": {
-          "code": "fc-e2e-reserved-noods-003",
-          "reservationId": "e2e00000-0000-4000-8000-000000001102"
+          "code": "fc-e2e-reserved-noods-004",
+          "reservationId": "e2e00000-0000-4000-8000-000000001103"
         }
       },
       "response": {
@@ -1710,8 +1710,8 @@
           "code": 200,
           "message": "voucher_reservation_released",
           "data": {
-            "voucher_code": "fc-e2e-reserved-noods-003",
-            "reservationId": "e2e00000-0000-4000-8000-000000001102"
+            "voucher_code": "fc-e2e-reserved-noods-004",
+            "reservationId": "e2e00000-0000-4000-8000-000000001103"
           }
         }
       },
@@ -1730,7 +1730,7 @@
         "method": "POST",
         "path": "/redeem",
         "body": {
-          "voucher_code": "fc-e2e-reserved-noods-003",
+          "voucher_code": "fc-e2e-reserved-noods-004",
           "pharmacy_code": "TESTODSB"
         }
       },
@@ -1741,7 +1741,7 @@
           "code": 200,
           "message": "voucher_successfully_redeemed",
           "data": {
-            "redeemed_at": "2026-07-14T10:56:32.513Z"
+            "redeemed_at": "2026-07-15T09:06:18.247Z"
           }
         }
       },

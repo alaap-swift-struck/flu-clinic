@@ -4,6 +4,9 @@ Cloudflare Worker that validates and redeems digital flu-vaccine vouchers in rea
 backed by Glide as the source of truth. A per-voucher Durable Object (`VoucherDO`) acts as a
 single-threaded mutex turnstile so the same code can never be double-spent.
 
+**Full API contract:** [docs/api-reference.md](docs/api-reference.md) · **Interactive map:**
+`architecture-blueprint.html` · **Verified behaviour:** `test-data/api-behaviour-report.html`
+
 ## Architecture
 
 ```

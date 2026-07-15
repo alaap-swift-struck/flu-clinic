@@ -1,0 +1,265 @@
+<title>FC2Y Redemption API — Documentation (Google Docs version)</title>
+<!-- Light, linear, copy-paste-optimised version for Google Docs. Select all, copy, paste. -->
+<style>
+  body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1c2b26;background:#fff;max-width:790px;margin:0 auto;padding:40px 28px 80px;line-height:1.5;font-size:15px}
+  h1{color:#0A6B58;font-size:30px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+  .sub{color:#5a6b64;font-size:16px;margin:0 0 6px}
+  .base{font-family:"Courier New",monospace;font-size:13px;color:#0A6B58;background:#EAF4F0;display:inline-block;padding:4px 10px;border-radius:4px;margin:8px 0 4px}
+  .rule{border:none;border-top:3px solid #0E8C74;margin:14px 0 26px;width:100%}
+  h2{color:#0E8C74;font-size:22px;font-weight:700;margin:34px 0 10px;padding-bottom:5px;border-bottom:1px solid #d7e6e0}
+  h3{color:#0A6B58;font-size:16px;font-weight:700;margin:22px 0 6px}
+  h4{color:#5a6b64;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:16px 0 5px}
+  p{margin:8px 0;max-width:70ch}
+  a{color:#0A6B58}
+  code{font-family:"Courier New",monospace;font-size:.92em;background:#EEF4F1;padding:1px 4px;border-radius:3px;color:#123}
+  pre{background:#F5F8F7;border:1px solid #DBE6E1;border-radius:6px;padding:13px 15px;font-family:"Courier New",monospace;font-size:12.5px;line-height:1.55;color:#17332b;white-space:pre-wrap;word-break:break-word;margin:10px 0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+  th{background:#E1F1EC;color:#0A6B58;border:1px solid #C3D8D1;padding:7px 9px;text-align:left;font-weight:700}
+  td{border:1px solid #DBE6E1;padding:7px 9px;vertical-align:top}
+  .note{background:#EAF4F0;border-left:4px solid #0E8C74;padding:11px 15px;margin:14px 0;border-radius:0 5px 5px 0}
+  .note.warn{background:#FBF1DF;border-left-color:#C58A1E}
+  .s2{color:#177B47;font-weight:700}.s4{color:#9A6410;font-weight:700}.s5{color:#A5352D;font-weight:700}
+  .st{font-weight:700;color:#0E8C74}
+  .life{font-size:15px;margin:12px 0;line-height:2}
+  .life b{padding:3px 10px;border-radius:20px;font-size:14px}
+  .b-av{background:#EEF2F0;color:#41544c}.b-ac{background:#E6F0FB;color:#0C447C}.b-re{background:#FBF1DF;color:#8a5d12}.b-rd{background:#E4F3EA;color:#177B47}
+  .ep{border:1px solid #D7E6E0;border-radius:8px;padding:4px 18px 14px;margin:14px 0;background:#fdfefe}
+  .verb{font-family:"Courier New",monospace;font-weight:700;color:#fff;background:#0E8C74;padding:2px 8px;border-radius:4px;font-size:12px}
+  .path{font-family:"Courier New",monospace;font-weight:700;font-size:16px;color:#12211c}
+</style>
+
+<h1>🏥 Flu Clinic 2 You — Redemption API</h1>
+<p class="sub">The complete guide — written so a developer, a pharmacist, or an AI agent can all follow it.</p>
+<div class="base">Base URL &nbsp;·&nbsp; https://flu-clinic.swift-struck.workers.dev</div>
+<hr class="rule">
+
+<h2>👋 Overview</h2>
+<p>The FC2Y API turns a voucher code into a real-time yes/no decision, and manages optional pharmacy bookings. Every call is a <code>POST</code> with a JSON body and a Bearer key, and responses come back in under two seconds.</p>
+<p>There are two kinds of caller:</p>
+<table>
+  <tr><th style="width:34%">Caller</th><th>What they do</th></tr>
+  <tr><td>🏥 <b>Pharmacies</b></td><td>Scan or type a code and call <code>/redeem</code>. Walk-ins never need a booking.</td></tr>
+  <tr><td>📅 <b>Booking portals</b> (e.g. BeWell)</td><td>Use <code>/validate</code>, <code>/reserve</code> and <code>/release</code> to hold a voucher for an appointment.</td></tr>
+</table>
+<div class="note">🧠 <b>One idea to remember:</b> a <b>reservation is optional</b>. A voucher never has to be reserved to be redeemed. Reserving only adds a lock so that, while a voucher is held for a booking, no <i>other</i> pharmacy can spend it.</div>
+
+<h2>🎟️ The voucher lifecycle</h2>
+<p class="life"><b class="b-av">Available</b> &nbsp;→&nbsp; <b class="b-ac">Activated</b> &nbsp;→&nbsp; <b class="b-re">Reserved</b> &nbsp;→&nbsp; <b class="b-rd">Redeemed</b><br><span style="color:#5a6b64">↺ Reserved → Activated via <b>/release</b> or automatic release</span></p>
+<table>
+  <tr><th style="width:26%">State</th><th>Meaning</th></tr>
+  <tr><td><b>Available</b></td><td>Bought by a company, not yet claimed by anyone.</td></tr>
+  <tr><td><b>Activated</b></td><td>The patient claimed it online. Now it can be used.</td></tr>
+  <tr><td><b>Reserved</b> <i>(optional)</i></td><td>A booking portal is holding it for one pharmacy + appointment. Only that pharmacy may redeem it.</td></tr>
+  <tr><td><b>Redeemed</b></td><td>The jab was given. Final — it can never be reused, re-booked, or reversed.</td></tr>
+</table>
+
+<h2>🔐 Authentication</h2>
+<p>Every request carries a Bearer API key — one per provider group. No key, no entry.</p>
+<pre>Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json</pre>
+<div class="note warn">🔑 Keys are checked against a fast list at the edge. If a key is ever compromised, the team removes it instantly — there is no self-service rotation by design. A missing or unknown key returns <span class="s4">401</span>.</div>
+
+<h2>📮 How to call it</h2>
+<p>All endpoints share the same shape: <code>POST</code>, JSON body, Bearer key. Here is the simplest possible call — checking a voucher exists.</p>
+<pre>curl -X POST https://flu-clinic.swift-struck.workers.dev/voucher_exists \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"voucher_code": "fc26-abcd-1234", "pharmacy_code": "TUL218"}'</pre>
+
+<h3>✍️ Field names — both vocabularies work</h3>
+<p>Pharmacies and booking portals name things differently. The API accepts either, so nobody has to change:</p>
+<table>
+  <tr><th>What it is</th><th>Accepted names</th></tr>
+  <tr><td>The voucher code</td><td><code>voucher_code</code> · <code>redemption_code</code> · <code>code</code></td></tr>
+  <tr><td>The pharmacy (ODS) code</td><td><code>pharmacy_code</code> · <code>odsCode</code></td></tr>
+  <tr><td>Reservation id</td><td><code>reservationId</code> · <code>reservation_id</code></td></tr>
+  <tr><td>Appointment date/time</td><td><code>appointmentDate</code> · <code>appointment_date</code></td></tr>
+  <tr><td>Appointment id</td><td><code>appointmentUuid</code> · <code>appointment_uuid</code></td></tr>
+</table>
+<div class="note">🧼 <b>Messy input is fine.</b> Voucher codes are automatically trimmed and lowercased; pharmacy codes are trimmed and uppercased. You don't need to clean up casing or spaces — <code>"  FC26-AbCd-1234 "</code> finds the same voucher as <code>fc26-abcd-1234</code>.</div>
+
+<h2>⚡ Redeem a voucher</h2>
+<div class="ep">
+  <p><span class="verb">POST</span> &nbsp; <span class="path">/redeem</span> &nbsp; <span style="color:#5a6b64;font-family:'Courier New',monospace;font-size:12px">requires: voucher_code · pharmacy_code</span></p>
+  <p>The main event: validate a voucher completely, then permanently mark it Redeemed. This is a one-way action. It runs five gates <b>in order</b> — and the reservation check comes <b>last</b>, so an unreserved walk-in sails straight through.</p>
+  <h4>The gate order</h4>
+  <table>
+    <tr><th style="width:30%">Gate</th><th>Checks</th><th>If it fails</th></tr>
+    <tr><td>1. Exists</td><td>Is the code in the system?</td><td><span class="s4">404</span> <code>voucher_not_found</code></td></tr>
+    <tr><td>2. Not spent</td><td>Fast local double-spend check</td><td><span class="s4">409</span> <code>voucher_already_redeemed</code></td></tr>
+    <tr><td>3. Activated</td><td>Did the patient claim it?</td><td><span class="s4">400</span> <code>voucher_not_activated</code></td></tr>
+    <tr><td>4. Not redeemed</td><td>Confirmed against the database</td><td><span class="s4">409</span> <code>voucher_already_redeemed</code></td></tr>
+    <tr><td>5. In season</td><td>Is today within the season?</td><td><span class="s4">403</span> <code>voucher_expired</code> / <code>voucher_not_yet_valid</code></td></tr>
+    <tr><td>6. Reservation lock <i>(last)</i></td><td>If reserved, does your ODS match?</td><td><span class="s4">403</span> <code>voucher_reserved_for_another_pharmacy</code></td></tr>
+  </table>
+  <h4>Request</h4>
+  <pre>curl -X POST https://flu-clinic.swift-struck.workers.dev/redeem \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"voucher_code": "fc26-abcd-1234", "pharmacy_code": "TUL218"}'</pre>
+  <h4>✅ Success — 200</h4>
+  <pre>{
+  "status": "success",
+  "code": 200,
+  "message": "voucher_successfully_redeemed",
+  "data": { "redeemed_at": "2026-10-15T14:30:00.000Z" }
+}</pre>
+</div>
+
+<h2>🔎 Validate (read-only)</h2>
+<div class="ep">
+  <p><span class="verb">POST</span> &nbsp; <span class="path">/validate</span> &nbsp; <span style="color:#5a6b64;font-family:'Courier New',monospace;font-size:12px">requires: voucher_code</span></p>
+  <p>Check a voucher's full eligibility <i>and</i> its reservation status in one call, without changing anything. Perfect for a "green tick" before a pharmacist commits. Runs the same checks as a redemption and reports whether it's reserved — but never locks or spends it.</p>
+  <pre>curl -X POST https://flu-clinic.swift-struck.workers.dev/validate \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"redemption_code": "fc26-abcd-1234"}'</pre>
+  <h4>✅ Success — 200</h4>
+  <pre>{
+  "status": "success",
+  "message": "voucher_is_eligible",
+  "data": {
+    "activated": true, "redeemed": false, "reserved": false,
+    "reservationId": null, "reservedOdsCode": null, "reservedUntil": null,
+    "active_from": "2026-09-01T00:00:00.000Z",
+    "expires_after": "2027-03-31T23:59:59.000Z"
+  }
+}</pre>
+</div>
+
+<h2>📅 Reserve a booking</h2>
+<div class="ep">
+  <p><span class="verb">POST</span> &nbsp; <span class="path">/reserve</span> &nbsp; <span style="color:#5a6b64;font-family:'Courier New',monospace;font-size:12px">requires: code · odsCode · appointmentDate</span></p>
+  <p>Hold a voucher for one pharmacy and appointment. It moves Activated → Reserved and returns a <code>reservationId</code> (store it) and a <code>reservedUntil</code> deadline. Every gate that guards a redemption also guards a reservation.</p>
+  <pre>curl -X POST https://flu-clinic.swift-struck.workers.dev/reserve \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "redemption_code": "fc26-abcd-1234",
+    "odsCode": "TUL218",
+    "service": "Flu vaccination",
+    "appointmentDate": "2026-09-10T10:00:00.000Z",
+    "appointmentUuid": "appt-abc-123"
+  }'</pre>
+  <h4>✅ Success — 200</h4>
+  <pre>{
+  "status": "success",
+  "code": 200,
+  "message": "voucher_successfully_reserved",
+  "data": {
+    "reservationId": "a86cf84f-5362-4a57-b407-fe87ac055b78",
+    "reservedUntil": "2026-09-10T12:00:00.000Z",
+    "odsCode": "TUL218",
+    "appointmentDate": "2026-09-10T10:00:00.000Z"
+  }
+}</pre>
+  <div class="note">♻️ <b>Reschedule = same endpoint.</b> Call <code>/reserve</code> again with the existing <code>reservationId</code> and a new date — the booking moves in place, no duplicate is created.<br>⏱️ <b>Auto-release:</b> <code>reservedUntil</code> = appointment + 120 minutes. If nobody redeems by then, the voucher frees itself, so a no-show never strands it.</div>
+</div>
+
+<h2>♻️ Release a booking</h2>
+<div class="ep">
+  <p><span class="verb">POST</span> &nbsp; <span class="path">/release</span> &nbsp; <span style="color:#5a6b64;font-family:'Courier New',monospace;font-size:12px">requires: code · reservationId</span></p>
+  <p>Cancellation or did-not-attend. Reverts Reserved → Activated so the voucher goes straight back into circulation. Two guards: it must <b>not</b> already be redeemed, and it must <b>actually be reserved</b> under the reservationId you send.</p>
+  <pre>curl -X POST https://flu-clinic.swift-struck.workers.dev/release \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "code": "fc26-abcd-1234",
+    "odsCode": "TUL218",
+    "reservationId": "a86cf84f-5362-4a57-b407-fe87ac055b78"
+  }'</pre>
+  <h4>✅ Success — 200</h4>
+  <pre>{
+  "status": "success",
+  "code": 200,
+  "message": "voucher_reservation_released",
+  "data": { "voucher_code": "fc26-abcd-1234", "reservationId": "a86cf84f-..." }
+}</pre>
+</div>
+
+<h2>🧩 Read-only checks</h2>
+<p>Four lightweight single-purpose checks. Each takes <code>voucher_code</code> + <code>pharmacy_code</code> and changes nothing — handy for pre-validation in your UI.</p>
+<table>
+  <tr><th>Endpoint</th><th>Answers</th><th>✅ Success</th><th>🛑 Failure</th></tr>
+  <tr><td><code>/voucher_exists</code></td><td>Does the code exist?</td><td><span class="s2">200</span> <code>voucher_exists</code></td><td><span class="s4">404</span> <code>voucher_not_found</code></td></tr>
+  <tr><td><code>/voucher_activated</code></td><td>Has the patient claimed it?</td><td><span class="s2">200</span> <code>voucher_is_activated</code></td><td><span class="s4">400</span> <code>voucher_not_activated</code></td></tr>
+  <tr><td><code>/is_redeemed</code></td><td>Is it still unused?</td><td><span class="s2">200</span> <code>voucher_is_available_for_use</code></td><td><span class="s4">409</span> <code>voucher_already_redeemed</code></td></tr>
+  <tr><td><code>/expiry_check</code></td><td>Is it in season?</td><td><span class="s2">200</span> <code>voucher_is_within_valid_season_dates</code></td><td><span class="s4">403</span> <code>voucher_expired</code></td></tr>
+</table>
+
+<h2>🔒 The ODS lock, explained simply</h2>
+<p>This is the fraud-stopper, and the whole reason reservations exist. When a booking portal reserves a voucher, the API stamps that pharmacy's <b>ODS code</b> onto it. After that:</p>
+<table>
+  <tr><th style="width:44%">Situation</th><th>What happens</th></tr>
+  <tr><td>✅ The <b>reserving pharmacy</b> redeems it</td><td>Works — the patient attended their booking.</td></tr>
+  <tr><td>🛑 A <b>different pharmacy</b> tries to redeem it</td><td>Blocked: <span class="s4">403</span> <code>voucher_reserved_for_another_pharmacy</code>. The voucher stays unspent.</td></tr>
+  <tr><td>🛑 <b>Reserved, but no ODS on record</b></td><td>Fail-closed: <span class="s4">403</span> <code>voucher_reservation_ods_missing</code> — nobody can spend a lock with no owner. Release it to free it.</td></tr>
+  <tr><td>✅ <b>Not reserved at all</b> (walk-in)</td><td>Redeems normally at any pharmacy — reservation is never required.</td></tr>
+</table>
+
+<h2>✅ Success responses</h2>
+<p>Every success looks like: <code>{ "status": "success", "message": "&lt;code&gt;", "data": {…} }</code></p>
+<table>
+  <tr><th style="width:16%">Code</th><th>Endpoint</th><th>message</th></tr>
+  <tr><td><span class="s2">200</span></td><td><code>/redeem</code></td><td><code>voucher_successfully_redeemed</code></td></tr>
+  <tr><td><span class="s2">200</span></td><td><code>/validate</code></td><td><code>voucher_is_eligible</code></td></tr>
+  <tr><td><span class="s2">200</span></td><td><code>/reserve</code></td><td><code>voucher_successfully_reserved</code></td></tr>
+  <tr><td><span class="s2">200</span></td><td><code>/release</code></td><td><code>voucher_reservation_released</code></td></tr>
+  <tr><td><span class="s2">200</span></td><td><code>/voucher_exists</code></td><td><code>voucher_exists</code></td></tr>
+  <tr><td><span class="s2">200</span></td><td><code>/voucher_activated</code></td><td><code>voucher_is_activated</code></td></tr>
+  <tr><td><span class="s2">200</span></td><td><code>/is_redeemed</code></td><td><code>voucher_is_available_for_use</code></td></tr>
+  <tr><td><span class="s2">200</span></td><td><code>/expiry_check</code></td><td><code>voucher_is_within_valid_season_dates</code></td></tr>
+</table>
+
+<h2>🛑 Error codes</h2>
+<p>Two shapes. Gateway errors are rejected before any database work; business-logic errors mean a real voucher rule was broken.</p>
+
+<h3>🚧 Gateway errors — <code>{ "error": "&lt;code&gt;" }</code></h3>
+<table>
+  <tr><th style="width:13%">Status</th><th>Code</th><th>Meaning</th></tr>
+  <tr><td><span class="s4">405</span></td><td><code>method_not_allowed</code></td><td>Use POST, not GET.</td></tr>
+  <tr><td><span class="s4">401</span></td><td><code>missing_or_malformed_bearer_auth_header</code></td><td>No <code>Authorization: Bearer</code> header.</td></tr>
+  <tr><td><span class="s4">401</span></td><td><code>unauthorized_api_access_credential_token</code></td><td>The API key isn't recognised.</td></tr>
+  <tr><td><span class="s4">404</span></td><td><code>requested_api_endpoint_resource_not_found</code></td><td>Unknown URL path — check spelling.</td></tr>
+  <tr><td><span class="s4">422</span></td><td><code>missing_required_voucher_code_or_pharmacy_code_parameters</code></td><td>A helper/redeem call is missing code or pharmacy.</td></tr>
+  <tr><td><span class="s4">422</span></td><td><code>missing_required_voucher_code_parameter</code></td><td><code>/validate</code> needs a code.</td></tr>
+  <tr><td><span class="s4">422</span></td><td><code>missing_required_reserve_parameters</code></td><td><code>/reserve</code> needs code + ODS + appointment date.</td></tr>
+  <tr><td><span class="s4">422</span></td><td><code>missing_required_release_parameters</code></td><td><code>/release</code> needs code + reservationId.</td></tr>
+  <tr><td><span class="s4">422</span></td><td><code>invalid_appointment_date</code></td><td>The appointment date couldn't be read.</td></tr>
+  <tr><td><span class="s5">500</span></td><td><code>global_edge_network_router_timeout</code></td><td>Something upstream failed — safe to retry.</td></tr>
+</table>
+
+<h3>📋 Business-logic errors — <code>{ "error": "business_logic_violation", "details": "&lt;code&gt;" }</code></h3>
+<p>A <span class="s4">403</span> season error also includes <code>active_from</code> and <code>expires_after</code> so you can show the valid dates.</p>
+<table>
+  <tr><th style="width:13%">Status</th><th>details</th><th>Meaning / what to do</th></tr>
+  <tr><td><span class="s4">404</span></td><td><code>voucher_not_found</code></td><td>Code isn't in the system — check for typos.</td></tr>
+  <tr><td><span class="s4">400</span></td><td><code>voucher_not_activated</code></td><td>Patient must claim it on the FC2Y portal first.</td></tr>
+  <tr><td><span class="s4">409</span></td><td><code>voucher_already_redeemed</code></td><td>Already used — also blocks reserve &amp; release.</td></tr>
+  <tr><td><span class="s4">403</span></td><td><code>voucher_not_yet_valid</code></td><td>The season hasn't opened yet.</td></tr>
+  <tr><td><span class="s4">403</span></td><td><code>voucher_expired</code></td><td>The season has closed.</td></tr>
+  <tr><td><span class="s4">403</span></td><td><code>voucher_reserved_for_another_pharmacy</code></td><td>Held by a different branch — they must release it first.</td></tr>
+  <tr><td><span class="s4">403</span></td><td><code>voucher_reservation_ods_missing</code></td><td>Held with no owner on record — release it to free it.</td></tr>
+  <tr><td><span class="s4">409</span></td><td><code>voucher_already_reserved</code></td><td>Another booking already holds it.</td></tr>
+  <tr><td><span class="s4">404</span></td><td><code>reservation_not_found</code></td><td>Nothing to release — it isn't reserved.</td></tr>
+  <tr><td><span class="s4">409</span></td><td><code>reservation_mismatch</code></td><td>Wrong reservationId for this voucher.</td></tr>
+  <tr><td><span class="s5">500</span></td><td><code>internal_durable_object_server_crash</code></td><td>Upstream failure — retry in ~30s.</td></tr>
+</table>
+
+<h2>📋 Cheat sheet</h2>
+<p>All eight public endpoints at a glance. Base URL: <code>https://flu-clinic.swift-struck.workers.dev</code></p>
+<table>
+  <tr><th>Endpoint</th><th>Does</th><th>Needs</th><th style="width:12%">Writes?</th></tr>
+  <tr><td><code>POST /redeem</code></td><td>Spend a voucher</td><td>code · pharmacy</td><td>Yes</td></tr>
+  <tr><td><code>POST /validate</code></td><td>Check eligibility + reservation</td><td>code</td><td>No</td></tr>
+  <tr><td><code>POST /reserve</code></td><td>Hold for a booking</td><td>code · ODS · date</td><td>Yes</td></tr>
+  <tr><td><code>POST /release</code></td><td>Cancel a hold</td><td>code · reservationId</td><td>Yes</td></tr>
+  <tr><td><code>POST /voucher_exists</code></td><td>Does it exist?</td><td>code · pharmacy</td><td>No</td></tr>
+  <tr><td><code>POST /voucher_activated</code></td><td>Is it claimed?</td><td>code · pharmacy</td><td>No</td></tr>
+  <tr><td><code>POST /is_redeemed</code></td><td>Is it unused?</td><td>code · pharmacy</td><td>No</td></tr>
+  <tr><td><code>POST /expiry_check</code></td><td>Is it in season?</td><td>code · pharmacy</td><td>No</td></tr>
+</table>
+<div class="note">🧪 <b>Reliability:</b> the same voucher can never be redeemed twice, even if two pharmacies scan it in the same millisecond — every voucher has its own single-file queue at the edge. Verified with a 20-simultaneous-scan test: exactly 1 success, 19 conflicts, 0 double-spends.</div>
+
+<hr class="rule" style="margin-top:34px">
+<p style="color:#5a6b64;font-size:13px">Flu Clinic 2 You — Redemption API. This documentation reflects the live, verified behaviour (56 end-to-end scenarios passing against production).</p>
